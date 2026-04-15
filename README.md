@@ -140,6 +140,22 @@ Please see detailed instructions on how to install and run the web application [
 <img width="1721" alt="Screenshot 2025-06-28 at 6 41 03 PM" src="https://github.com/user-attachments/assets/b95ab696-c9f4-416c-9ad1-51feb1f5374b" />
 
 
+## China Market Data Support
+
+This fork includes an A-share focused market data layer for the web application and backtesting workflows.
+
+- CN tickers are normalized automatically, so inputs such as `600519`, `600519.SH`, and `600519.SS` resolve to the same symbol.
+- The market data facade can route CN symbols through dedicated providers while leaving non-CN symbols on the legacy path.
+- CN market data collection now supports cached bundles, provider chaining, and a lightweight trading-day helper for benchmark and backtest flows.
+- Poetry dependencies now include `akshare` and `baostock` for CN market integrations.
+
+The web app also includes a market workspace:
+
+- `GET /market/stock-search?query=600519` searches A-share securities.
+- `GET /market/kline?symbol=600519.SH&start_date=2024-01-01&end_date=2024-03-31` returns candlestick data.
+- `GET /market/realtime-quotes?symbols=600519.SH,000001.SZ` returns realtime quote snapshots.
+- The bottom panel includes a K-line tab with symbol search, range switching, realtime quote cards, and output-panel ticker linking.
+
 ## How to Contribute
 
 1. Fork the repository

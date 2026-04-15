@@ -52,6 +52,19 @@ npm run dev
 - 实时查看分析进度和结果
 - 执行回测并查看绩效指标
 - 保存流程、复制流程、删除流程
+- 搜索 A 股股票、查看 K 线与实时行情
+- 从输出面板点击 ticker，直接联动到底部行情工作区
+
+## 行情工作区
+
+当前 Web 应用已经补上了面向 A 股的行情能力：
+
+- `GET /market/stock-search`：搜索 A 股证券
+- `GET /market/kline`：拉取指定日期区间的 K 线数据
+- `GET /market/realtime-quotes`：拉取实时行情快照
+- 底部面板新增 K 线 tab，支持 symbol 搜索、1M/3M/6M/1Y 区间切换和实时行情卡片
+
+底层市场数据会先做中国股票代码归一化，再路由到中国市场 provider 链；重复的日期区间请求会复用缓存的 market-data bundle。
 
 ## 环境变量
 

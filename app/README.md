@@ -13,6 +13,8 @@ The AI Hedge Fund consists of:
 - **Backend**: A FastAPI application that provides a REST API to run the hedge fund trading system and backtester
 - **Frontend**: A React/Vite application that offers a user-friendly interface to visualize and control the hedge fund operations
 
+Recent additions in this fork include a CN market data stack, benchmark routing through the new market-data facade, and a dedicated K-line workspace in the bottom panel.
+
 ## Table of Contents
 
 - [🚀 Quick Start (For Non-Technical Users)](#-quick-start-for-non-technical-users)
@@ -156,6 +158,17 @@ You can now access:
 - Frontend application: http://localhost:5173
 - Backend API: http://localhost:8000
 - API Documentation: http://localhost:8000/docs
+
+## Market Data Workspace
+
+The web application now exposes market-oriented capabilities for A-share symbols:
+
+- Stock search via `GET /market/stock-search`
+- Candlestick data via `GET /market/kline`
+- Realtime quote snapshots via `GET /market/realtime-quotes`
+- A bottom-panel K-line tab that can be opened directly from ticker links in execution and backtest output
+
+The new data layer normalizes CN symbols, routes them through CN providers, and keeps cached market-data bundles for repeated date-range requests.
 
 ## Detailed Documentation
 

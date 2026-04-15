@@ -7,6 +7,8 @@ This is the frontend application for the AI Hedge Fund project. It provides a we
 
 This frontend project is built with React and Vite, serving as the client-side component of the AI Hedge Fund system. It connects to the backend API to provide a user-friendly interface for managing the hedge fund trading system and backtester.
 
+This fork also adds a bottom-panel market workspace with an interactive K-line chart powered by `lightweight-charts`.
+
 ## Installation
 
 The project contains the minimum dependencies to get up and running, and includes eslint with additional rules to help write clean React code:
@@ -24,6 +26,17 @@ npm run dev
 ```
 
 While the application is running, changes made to the code will be automatically reflected in the browser!
+
+## Market Workspace
+
+The frontend now includes:
+
+- A K-line tab in the bottom panel
+- Shared selected-symbol state between output views and the market tab
+- A-share symbol search and quick range switching
+- Realtime quote cards alongside candlestick and volume charts
+
+Ticker links in execution results and backtest output can open the K-line tab directly for the selected symbol.
 
 ## Disclaimer
 

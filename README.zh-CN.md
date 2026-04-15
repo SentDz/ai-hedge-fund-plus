@@ -81,6 +81,22 @@ poetry run python src/backtester.py --ticker AAPL,MSFT,NVDA
 - 支持组合输入、股票输入、单次分析与回测
 - 支持保存流程、保存运行结果和导出 JSON
 
+## 中国市场数据支持
+
+这个分支补充了一套面向 A 股的市场数据层，并把它接入到了 Web 应用和回测链路中。
+
+- 自动归一化中国股票代码，例如 `600519`、`600519.SH`、`600519.SS` 都会落到统一符号。
+- 市场数据 facade 会把 A 股代码路由到中国市场 provider 链，非 A 股代码继续走原有数据路径。
+- 新的数据采集器支持按 symbol + 日期区间缓存 bundle，并提供简单的交易日辅助能力，供 benchmark 和回测复用。
+- 根目录 Poetry 依赖新增了 `akshare` 与 `baostock`，用于 A 股市场接入。
+
+Web 应用现在也带有独立的行情工作区：
+
+- `GET /market/stock-search?query=600519` 用于搜索 A 股证券。
+- `GET /market/kline?symbol=600519.SH&start_date=2024-01-01&end_date=2024-03-31` 返回 K 线蜡烛图数据。
+- `GET /market/realtime-quotes?symbols=600519.SH,000001.SZ` 返回实时行情快照。
+- 底部面板新增 K 线 tab，支持搜索、周期切换、实时行情卡片，以及从输出面板点击 ticker 直接联动到行情视图。
+
 ## 架构说明
 
 如果你想先理解代码结构，再继续开发，建议阅读：

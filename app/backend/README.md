@@ -70,6 +70,11 @@ The API will be available at:
 
 - `POST /hedge-fund/run`: Run the AI Hedge Fund with specified parameters
 - `GET /ping`: Simple endpoint to test server connectivity
+- `GET /market/stock-search`: Search securities for the market workspace
+- `GET /market/kline`: Return candlestick data for a symbol and date range
+- `GET /market/realtime-quotes`: Return realtime quote snapshots for one or more symbols
+
+The market endpoints use the shared market-data facade. CN symbols are normalized and routed through the CN provider chain before falling back to legacy paths for non-CN data.
 
 ## Project Structure
 
