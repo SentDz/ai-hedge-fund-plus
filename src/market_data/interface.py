@@ -1,0 +1,110 @@
+from __future__ import annotations
+
+from typing import Any
+
+from src.market_data.config import DEFAULT_VENDOR_ORDER
+from src.market_data.providers.registry import get_provider
+from src.market_data.symbols import is_cn_symbol, normalize_symbol
+
+
+def is_cn_market_symbol(symbol: str) -> bool:
+    return is_cn_symbol(symbol)
+
+
+def _get_market_key(symbol: str) -> str:
+    return "cn" if is_cn_market_symbol(symbol) else "default"
+
+
+def get_provider_chain(symbol: str, category: str) -> list[str]:
+    market_key = _get_market_key(normalize_symbol(symbol))
+    return list(DEFAULT_VENDOR_ORDER.get(market_key, {}).get(category, []))
+
+
+def get_provider_for_category(symbol: str, category: str):
+    for provider_name in get_provider_chain(symbol, category):
+        provider = get_provider(provider_name)
+        if provider is not None:
+            return provider
+    return None
+
+
+def _call_first_available(symbol: str, category: str, method_name: str, *args, **kwargs):
+    for provider_name in get_provider_chain(symbol, category):
+        provider = get_provider(provider_name)
+        if provider is None:
+            continue
+        method = getattr(provider, method_name)
+        result = method(*args, **kwargs)
+        if result:
+            return result
+    return [] if category != "realtime_quotes" else {}
+
+
+def get_prices_for_symbol(symbol: str, start_date: str, end_date: str):
+    normalized = normalize_symbol(symbol)
+    return _call_first_available(normalized, "prices", "get_prices", normalized, start_date, end_date)
+
+
+def get_financial_metrics_for_symbol(symbol: str, end_date: str, period: str = "ttm", limit: int = 10):
+    normalized = normalize_symbol(symbol)
+    return _call_first_available(
+        normalized,
+        "financial_metrics",
+        "get_financial_metrics",
+        normalized,
+        end_date,
+        period=period,
+        limit=limit,
+    )
+
+
+def get_company_news_for_symbol(symbol: str, end_date: str, start_date: str | None = None, limit: int = 1000):
+    normalized = normalize_symbol(symbol)
+    return _call_first_available(
+        normalized,
+        "news",
+        "get_company_news",
+        normalized,
+        end_date,
+        start_date=start_date,
+        limit=limit,
+    )
+
+
+def get_insider_trades_for_symbol(symbol: str, end_date: str, start_date: str | None = None, limit: int = 1000):
+    normalized = normalize_symbol(symbol)
+    return _call_first_available(
+        normalized,
+        "insider_trades",
+        "get_insider_trades",
+        normalized,
+        end_date,
+        start_date=start_date,
+        limit=limit,
+    )
+
+
+def search_securities(query: str) -> list[dict[str, Any]]:
+    for provider_name in DEFAULT_VENDOR_ORDER["cn"]["search"]:
+        provider = get_provider(provider_name)
+        if provider is None:
+            continue
+        results = provider.search_securities(query)
+        if results:
+            return results
+    return []
+
+
+def get_realtime_quotes(symbols: list[str]) -> dict[str, dict[str, Any]]:
+    if not symbols:
+        return {}
+
+    normalized = [normalize_symbol(symbol) for symbol in symbols]
+    for provider_name in DEFAULT_VENDOR_ORDER["cn"]["realtime_quotes"]:
+        provider = get_provider(provider_name)
+        if provider is None:
+            continue
+        results = provider.get_realtime_quotes(normalized)
+        if results:
+            return results
+    return {}

@@ -1,0 +1,22 @@
+from __future__ import annotations
+
+from src.market_data.providers.base import BaseMarketDataProvider
+
+PROVIDER_REGISTRY: dict[str, BaseMarketDataProvider] = {}
+
+
+def register_provider(provider: BaseMarketDataProvider) -> BaseMarketDataProvider:
+    PROVIDER_REGISTRY[provider.name] = provider
+    return provider
+
+
+def get_provider(name: str) -> BaseMarketDataProvider | None:
+    if not PROVIDER_REGISTRY:
+        _bootstrap_registry()
+    return PROVIDER_REGISTRY.get(name)
+
+
+def _bootstrap_registry() -> None:
+    from src.market_data.providers.financial_datasets_provider import FinancialDatasetsProvider
+
+    register_provider(FinancialDatasetsProvider())
