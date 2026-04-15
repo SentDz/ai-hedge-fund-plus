@@ -22,11 +22,13 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useFlowContext } from '@/contexts/flow-context';
 import { useLayoutContext } from '@/contexts/layout-context';
 import { useNodeContext } from '@/contexts/node-context';
+import { getDefaultModel } from '@/data/models';
 import { useFlowConnection } from '@/hooks/use-flow-connection';
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
 import { useNodeState } from '@/hooks/use-node-state';
 import { cn, formatKeyboardShortcut } from '@/lib/utils';
 import { type StockAnalyzerNode } from '../types';
+import { buildAgentModelPayloads } from '../utils/agent-models';
 import { NodeShell } from './node-shell';
 
 const runModes = [
@@ -84,7 +86,7 @@ export function StockAnalyzerNode({
         metaKey: true,
         callback: () => {
           if (canRunHedgeFund) {
-            handlePlay();
+            void handlePlay();
           }
         },
         preventDefault: true,
@@ -129,7 +131,7 @@ export function StockAnalyzerNode({
     stopFlow();
   };
 
-  const handlePlay = () => {
+  const handlePlay = async () => {
     // Expand bottom panel and set to output tab if backtest
     if (runMode === 'backtest') {
       expandBottomPanel();
@@ -173,20 +175,13 @@ export function StockAnalyzerNode({
       reachableNodeIds.has(edge.source) && reachableNodeIds.has(edge.target)
     );
 
-    // Collect agent models from all agent nodes
-    const agentModels = [];
     const allAgentModels = getAllAgentModels(flowId);
-    for (const node of agentNodes) {
-      const model = allAgentModels[node.id];
-      if (model) {
-        agentModels.push({
-          agent_id: node.id,
-          model_id: model.id,
-          model_name: model.model_name,
-          model_provider: model.source_type === 'custom' ? undefined : model.provider
-        });
-      }
-    }
+    const defaultModel = await getDefaultModel();
+    const agentModels = buildAgentModelPayloads(
+      agentNodes.map(node => node.id),
+      allAgentModels,
+      defaultModel
+    );
     
     // Convert tickers to array    
     const tickerList = tickers.split(',').map(t => t.trim());
@@ -318,7 +313,7 @@ export function StockAnalyzerNode({
                     variant="secondary"
                     className="flex-shrink-0 transition-all duration-200 hover:bg-primary hover:text-primary-foreground active:scale-95"
                     title={showAsProcessing ? "停止" : `运行 (${formatKeyboardShortcut('↵')})`}
-                    onClick={showAsProcessing ? handleStop : handlePlay}
+                    onClick={showAsProcessing ? handleStop : () => void handlePlay()}
                     disabled={!canRunHedgeFund && !showAsProcessing}
                   >
                     {showAsProcessing ? (

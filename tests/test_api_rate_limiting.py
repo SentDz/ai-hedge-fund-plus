@@ -1,8 +1,9 @@
 import os
+from types import SimpleNamespace
 import pytest
 from unittest.mock import Mock, patch, call
 
-from src.tools.api import _make_api_request, get_prices
+from src.tools.api import _make_api_request, get_market_cap, get_prices
 
 class TestRateLimiting:
     """Test suite for API rate limiting functionality."""
@@ -243,6 +244,22 @@ class TestRateLimiting:
         assert mock_sleep.call_count == 2
         expected_calls = [call(60), call(90)]
         mock_sleep.assert_has_calls(expected_calls)
+
+
+def test_get_market_cap_for_cn_symbol_skips_company_facts_today(monkeypatch):
+    monkeypatch.setattr("src.tools.api.is_cn_market_symbol", lambda ticker: True)
+    monkeypatch.setattr(
+        "src.tools.api.get_financial_metrics",
+        lambda *_args, **_kwargs: [SimpleNamespace(market_cap=321.0)],
+    )
+    monkeypatch.setattr(
+        "src.tools.api._make_api_request",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("company facts should be skipped")),
+    )
+
+    market_cap = get_market_cap("300750", "2026-04-15")
+
+    assert market_cap == 321.0
 
 
 if __name__ == "__main__":

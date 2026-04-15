@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from src.market_data.config import DEFAULT_VENDOR_ORDER
 from src.market_data.providers.registry import get_provider
 from src.market_data.symbols import is_cn_symbol, normalize_symbol
+
+logger = logging.getLogger(__name__)
 
 
 def is_cn_market_symbol(symbol: str) -> bool:
@@ -34,7 +37,17 @@ def _call_first_available(symbol: str, category: str, method_name: str, *args, *
         if provider is None:
             continue
         method = getattr(provider, method_name)
-        result = method(*args, **kwargs)
+        try:
+            result = method(*args, **kwargs)
+        except Exception as exc:
+            logger.warning(
+                "Market data provider %s failed for %s/%s: %s",
+                provider_name,
+                category,
+                symbol,
+                exc,
+            )
+            continue
         if result:
             return result
     return [] if category != "realtime_quotes" else {}

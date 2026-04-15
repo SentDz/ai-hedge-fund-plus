@@ -402,7 +402,7 @@ def get_market_cap(
 ) -> float | None:
     """Fetch market cap from the API."""
     # Check if end_date is today
-    if end_date == datetime.datetime.now().strftime("%Y-%m-%d"):
+    if end_date == datetime.datetime.now().strftime("%Y-%m-%d") and not is_cn_market_symbol(ticker):
         # Get the market cap from company facts API
         headers = {}
         financial_api_key = api_key or os.environ.get("FINANCIAL_DATASETS_API_KEY")
