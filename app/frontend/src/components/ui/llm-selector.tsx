@@ -16,7 +16,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { type LanguageModel } from "@/data/models"
+import { getLanguageModelKey, type LanguageModel } from "@/data/models"
 import { cn } from "@/lib/utils"
 
 interface ModelSelectorProps {
@@ -30,7 +30,7 @@ export function ModelSelector({
   models, 
   value, 
   onChange, 
-  placeholder = "Select a model..." 
+  placeholder = "选择模型..." 
 }: ModelSelectorProps) {
   const [open, setOpen] = React.useState(false)
 
@@ -45,7 +45,7 @@ export function ModelSelector({
         >
           <span className="text-subtitle">
             {value
-              ? models.find((model) => model.model_name === value)?.display_name
+              ? models.find((model) => getLanguageModelKey(model) === value)?.display_name
               : placeholder}
           </span>
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0" />
@@ -53,23 +53,23 @@ export function ModelSelector({
       </PopoverTrigger>
       <PopoverContent className="w-full min-w-[350px] p-0 bg-node border border-border shadow-lg">
         <Command className="bg-node">
-          <CommandInput placeholder="Search model..." className="h-9 bg-node" />
+          <CommandInput placeholder="搜索模型..." className="h-9 bg-node" />
           <CommandList className="bg-node">
-            <CommandEmpty>No model found.</CommandEmpty>
+            <CommandEmpty>没有找到模型。</CommandEmpty>
             <CommandGroup>
               {models.map((model) => (
                 <CommandItem
-                  key={model.model_name}
-                  value={model.model_name}
+                  key={getLanguageModelKey(model)}
+                  value={getLanguageModelKey(model)}
                   className={cn(
                     "cursor-pointer bg-node hover:bg-accent",
-                    value === model.model_name && "bg-blue-600/10 border-l-2 border-blue-500/50"
+                    value === getLanguageModelKey(model) && "bg-blue-600/10 border-l-2 border-blue-500/50"
                   )}
                   onSelect={(currentValue) => {
                     if (currentValue === value) {
                       onChange(null);
                     } else {
-                      const selectedModel = models.find(m => m.model_name === currentValue);
+                      const selectedModel = models.find(m => getLanguageModelKey(m) === currentValue);
                       if (selectedModel) {
                         onChange(selectedModel);
                       }

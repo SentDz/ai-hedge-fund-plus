@@ -2,6 +2,7 @@ import { cn } from '@/lib/utils';
 import { Cloud, Server } from 'lucide-react';
 import { useState } from 'react';
 import { CloudModels } from './models/cloud';
+import { CustomModelsSettings } from './models/custom';
 import { OllamaSettings } from './models/ollama';
 
 interface ModelsProps {
@@ -22,17 +23,24 @@ export function Models({ className }: ModelsProps) {
   const modelSections: ModelSection[] = [
     {
       id: 'cloud',
-      label: 'Cloud',
+      label: '云端',
       icon: Cloud,
-      description: 'API-based models from cloud providers',
+      description: '来自云服务商的 API 模型',
       component: CloudModels,
     },
     {
       id: 'local',
       label: 'Ollama',
       icon: Server,
-      description: 'Ollama models running locally on your machine',
+      description: '运行在本机上的 Ollama 模型',
       component: OllamaSettings,
+    },
+    {
+      id: 'custom',
+      label: '自定义',
+      icon: Server,
+      description: '通过 OpenAI-compatible 接口接入自定义模型',
+      component: CustomModelsSettings,
     },
   ];
 
@@ -47,9 +55,9 @@ export function Models({ className }: ModelsProps) {
   return (
     <div className={cn("space-y-6", className)}>
       <div>
-        <h2 className="text-xl font-semibold text-primary mb-2">Models</h2>
+        <h2 className="text-xl font-semibold text-primary mb-2">模型</h2>
         <p className="text-sm text-muted-foreground">
-          Manage your AI models from local and cloud providers.
+          管理本地与云端提供商的 AI 模型。
         </p>
       </div>
 
@@ -78,7 +86,7 @@ export function Models({ className }: ModelsProps) {
               {section.label}
               {isDisabled && (
                 <span className="text-xs bg-muted text-muted-foreground px-1.5 py-0.5 rounded">
-                  Soon
+                  即将支持
                 </span>
               )}
             </button>

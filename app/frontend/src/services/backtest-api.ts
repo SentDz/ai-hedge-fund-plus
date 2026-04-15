@@ -165,13 +165,13 @@ export const backtestApi = {
                       // Mark the backtest agent as complete
                       nodeContext.updateAgentNode(flowId, 'backtest', {
                         status: 'COMPLETE',
-                        message: 'Backtest completed successfully',
+                        message: '回测已完成',
                       });
                       
                       // Update the output node
                       nodeContext.updateAgentNode(flowId, 'output', {
                         status: 'COMPLETE',
-                        message: 'Backtest analysis complete'
+                        message: '回测分析完成'
                       });
 
                       // Update flow connection state to completed
@@ -197,14 +197,14 @@ export const backtestApi = {
                       // Mark nodes as error when there's an error
                       nodeContext.updateAgentNode(flowId, 'portfolio-start', {
                         status: 'ERROR',
-                        message: eventData.message || 'Backtest failed',
+                        message: eventData.message || '回测失败',
                       });
                       
                       // Update flow connection state to error
                       if (flowId) {
                         flowConnectionManager.setConnection(flowId, {
                           state: 'error',
-                          error: eventData.message || 'Unknown error occurred',
+                          error: eventData.message || '发生未知错误',
                           abortController: null,
                         });
                       }
@@ -237,14 +237,14 @@ export const backtestApi = {
             // Mark nodes as error when there's a connection error
             nodeContext.updateAgentNode(flowId, 'portfolio-start', {
               status: 'ERROR',
-              message: 'Connection error during backtest',
+              message: '回测过程中连接出错',
             });
             
             // Update flow connection state to error
             if (flowId) {
               flowConnectionManager.setConnection(flowId, {
                 state: 'error',
-                error: error.message || 'Connection error',
+                error: error.message || '连接错误',
                 abortController: null,
               });
             }
@@ -260,14 +260,14 @@ export const backtestApi = {
       // Mark nodes as error when there's a connection error
       nodeContext.updateAgentNode(flowId, 'portfolio-start', {
         status: 'ERROR',
-        message: 'Failed to connect to backtest service',
+        message: '连接回测服务失败',
       });
       
       // Update flow connection state to error
       if (flowId) {
         flowConnectionManager.setConnection(flowId, {
           state: 'error',
-          error: error.message || 'Connection failed',
+          error: error.message || '连接失败',
           abortController: null,
         });
       }

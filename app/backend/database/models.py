@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, Text, Boolean, JSON, ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Text, Boolean, JSON, ForeignKey, UniqueConstraint
 from sqlalchemy.sql import func
 from .connection import Base
 
@@ -110,6 +110,41 @@ class ApiKey(Base):
     # Optional metadata
     description = Column(Text, nullable=True)  # Human-readable description
     last_used = Column(DateTime(timezone=True), nullable=True)  # Track usage
+
+
+class CustomModelEndpoint(Base):
+    """User-managed OpenAI-compatible endpoints for custom models."""
+    __tablename__ = "custom_model_endpoints"
+
+    id = Column(Integer, primary_key=True, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    name = Column(String(200), nullable=False)
+    provider_label = Column(String(100), nullable=False, default="OpenAI Compatible")
+    base_url = Column(String(500), nullable=False)
+    api_key = Column(Text, nullable=True)
+    description = Column(Text, nullable=True)
+    headers = Column(JSON, nullable=True)
+    is_active = Column(Boolean, default=True)
+
+
+class CustomModel(Base):
+    """A model definition attached to a custom endpoint."""
+    __tablename__ = "custom_models"
+    __table_args__ = (
+        UniqueConstraint("endpoint_id", "model_name", name="uq_custom_models_endpoint_model_name"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    endpoint_id = Column(Integer, ForeignKey("custom_model_endpoints.id"), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    display_name = Column(String(200), nullable=False)
+    model_name = Column(String(200), nullable=False)
+    supports_json_mode = Column(Boolean, default=True)
+    is_active = Column(Boolean, default=True)
 
 
  

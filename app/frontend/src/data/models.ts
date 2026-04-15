@@ -1,13 +1,26 @@
 import { api } from '@/services/api';
 
 export interface LanguageModel {
+  id?: number;
   display_name: string;
   model_name: string;
-  provider: "Anthropic" | "DeepSeek" | "Google" | "Groq" | "OpenAI";
+  provider: string;
+  source_type?: 'builtin' | 'ollama' | 'custom';
+  endpoint_id?: number;
+  endpoint_name?: string;
+  supports_json_mode?: boolean;
 }
 
 // Cache for models to avoid repeated API calls
 let languageModels: LanguageModel[] | null = null;
+
+export const getLanguageModelKey = (model: LanguageModel | null | undefined): string => {
+  if (!model) return '';
+  if (model.id !== undefined && model.id !== null) {
+    return `custom:${model.id}`;
+  }
+  return `builtin:${model.provider}:${model.model_name}`;
+};
 
 /**
  * Get the list of models from the backend API
@@ -25,6 +38,10 @@ export const getModels = async (): Promise<LanguageModel[]> => {
     console.error('Failed to fetch models:', error);
     throw error; // Let the calling component handle the error
   }
+};
+
+export const invalidateModelsCache = (): void => {
+  languageModels = null;
 };
 
 /**

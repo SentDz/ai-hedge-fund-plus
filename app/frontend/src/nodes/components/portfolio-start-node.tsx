@@ -35,8 +35,8 @@ interface PortfolioPosition {
 }
 
 const runModes = [
-  { value: 'single', label: 'Single Run' },
-  { value: 'backtest', label: 'Backtest' },
+  { value: 'single', label: '单次运行' },
+  { value: 'backtest', label: '回测' },
 ];
 
 export function PortfolioStartNode({
@@ -189,8 +189,9 @@ export function PortfolioStartNode({
       if (model) {
         agentModels.push({
           agent_id: node.id,
+          model_id: model.id,
           model_name: model.model_name,
-          model_provider: model.provider as any
+          model_provider: model.source_type === 'custom' ? undefined : model.provider
         });
       }
     }
@@ -265,7 +266,7 @@ export function PortfolioStartNode({
         selected={selected}
         isConnectable={isConnectable}
         icon={<PieChart className="h-5 w-5" />}
-        name={data.name || "Portfolio Analyzer"}
+        name={data.name || "组合输入"}
         description={data.description}
         hasLeftHandle={false}
         width="w-80"
@@ -275,7 +276,7 @@ export function PortfolioStartNode({
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <div className="text-subtitle text-primary flex items-center gap-1">
-                  Available Cash
+                  可用资金
                 </div>
                 <div className="relative flex-1">
                   <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground pointer-events-none">
@@ -296,10 +297,10 @@ export function PortfolioStartNode({
                 <div className="text-subtitle text-primary flex items-center gap-1">
                   <Tooltip delayDuration={200}>
                     <TooltipTrigger asChild>
-                      <span>Positions</span>
+                      <span>持仓</span>
                     </TooltipTrigger>
                     <TooltipContent side="right">
-                      Add your portfolio positions with ticker, quantity, and trade price
+                      添加你的持仓信息，包括股票代码、数量和成交价格
                     </TooltipContent>
                   </Tooltip>
                 </div>
@@ -308,14 +309,14 @@ export function PortfolioStartNode({
                     return (
                     <div key={index} className="flex gap-2 items-center">
                       <Input
-                        placeholder="Ticker"
+                        placeholder="代码"
                         value={position.ticker}
                         onChange={(e) => handlePositionChange(index, 'ticker', e.target.value)}
                         className="flex-1"
                       />
                       <Input
                         type="number"
-                        placeholder="Quantity"
+                        placeholder="数量"
                         value={position.quantity}
                         onChange={(e) => handlePositionChange(index, 'quantity', e.target.value)}
                         className="w-20"
@@ -327,7 +328,7 @@ export function PortfolioStartNode({
                         </div>
                         <Input
                           type="number"
-                          placeholder="Price"
+                          placeholder="价格"
                           value={position.tradePrice}
                           onChange={(e) => handlePositionChange(index, 'tradePrice', e.target.value)}
                           className="pl-8"
@@ -355,13 +356,13 @@ export function PortfolioStartNode({
                     variant="secondary"
                   >
                     <Plus className="h-4 w-4 mr-2" />
-                    Add Position
+                    添加持仓
                   </Button>
                 </div>
               </div>
               <div className="flex flex-col gap-2">
                 <div className="text-subtitle text-primary flex items-center gap-1">
-                  Run
+                  运行模式
                 </div>
                 <div className="flex gap-2">
                   <Popover open={open} onOpenChange={setOpen}>
@@ -373,7 +374,7 @@ export function PortfolioStartNode({
                         className="flex-1 justify-between h-10 px-3 py-2 bg-node border border-border hover:bg-accent"
                       >
                         <span className="text-subtitle">
-                          {runModes.find((mode) => mode.value === runMode)?.label || 'Single Analysis'}
+                          {runModes.find((mode) => mode.value === runMode)?.label || '单次运行'}
                         </span>
                         <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
@@ -381,7 +382,7 @@ export function PortfolioStartNode({
                     <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 bg-node border border-border shadow-lg">
                       <Command className="bg-node">
                         <CommandList className="bg-node">
-                          <CommandEmpty>No run mode found.</CommandEmpty>
+                          <CommandEmpty>没有可用的运行模式。</CommandEmpty>
                           <CommandGroup>
                             {runModes.map((mode) => (
                               <CommandItem
@@ -408,7 +409,7 @@ export function PortfolioStartNode({
                     size="icon" 
                     variant="secondary"
                     className="flex-shrink-0 transition-all duration-200 hover:bg-primary hover:text-primary-foreground active:scale-95"
-                    title={showAsProcessing ? "Stop" : `Run (${formatKeyboardShortcut('↵')})`}
+                    title={showAsProcessing ? "停止" : `运行 (${formatKeyboardShortcut('↵')})`}
                     onClick={showAsProcessing ? handleStop : handlePlay}
                     disabled={!canRunPortfolioAnalyzer && !showAsProcessing}
                   >
@@ -422,10 +423,10 @@ export function PortfolioStartNode({
               </div>
               {runMode === 'backtest' && (
                 <div className="flex flex-col gap-4">
-                  <div className="flex flex-col gap-2">
-                    <div className="text-subtitle text-primary flex items-center gap-1">
-                      Start Date
-                    </div>
+                <div className="flex flex-col gap-2">
+                  <div className="text-subtitle text-primary flex items-center gap-1">
+                      开始日期
+                  </div>
                     <Input
                       type="date"
                       value={startDate}
@@ -434,7 +435,7 @@ export function PortfolioStartNode({
                   </div>
                   <div className="flex flex-col gap-2">
                     <div className="text-subtitle text-primary flex items-center gap-1">
-                      End Date
+                      结束日期
                     </div>
                     <Input
                       type="date"

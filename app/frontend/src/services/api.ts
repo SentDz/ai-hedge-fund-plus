@@ -201,7 +201,7 @@ export const api = {
                       // Also update the output node
                       nodeContext.updateAgentNode(flowId, 'output', {
                         status: 'COMPLETE',
-                        message: 'Analysis complete'
+                        message: '分析完成'
                       });
 
                       // Update flow connection state to completed
@@ -230,7 +230,7 @@ export const api = {
                       if (flowId) {
                         flowConnectionManager.setConnection(flowId, {
                           state: 'error',
-                          error: eventData.message || 'Unknown error occurred',
+                          error: eventData.message || '发生未知错误',
                           abortController: null,
                         });
                       }
@@ -287,7 +287,7 @@ export const api = {
         if (flowId) {
           flowConnectionManager.setConnection(flowId, {
             state: 'error',
-            error: error.message || 'Connection failed',
+            error: error.message || '连接失败',
             abortController: null,
           });
         }

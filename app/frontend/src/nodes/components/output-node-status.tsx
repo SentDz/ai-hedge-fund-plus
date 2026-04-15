@@ -19,10 +19,10 @@ export function OutputNodeStatus({
   isOutputAvailable,
   isConnected,
   onViewOutput,
-  processingText = "In Progress",
-  completingText = "Completing",
-  availableText = "View Output",
-  idleText = "Idle"
+  processingText = "处理中",
+  completingText = "收尾中",
+  availableText = "查看输出",
+  idleText = "空闲"
 }: OutputNodeStatusProps) {
   // Determine the current state and appropriate styling
   const isLocallyProcessing = isProcessing; // Connected agents are running

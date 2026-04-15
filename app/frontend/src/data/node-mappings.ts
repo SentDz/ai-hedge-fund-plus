@@ -29,7 +29,7 @@ export const extractBaseAgentKey = (uniqueId: string): string => {
   // For agent nodes, remove the last underscore and 6-character suffix
   // For other nodes like portfolio_manager, also remove the suffix
   const parts = uniqueId.split('_');
-  if (parts.length >= 2) {
+  if (parts.length >= 3) {
     const lastPart = parts[parts.length - 1];
     // If the last part is a 6-character alphanumeric string, it's likely our suffix
     if (lastPart.length === 6 && /^[a-z0-9]+$/.test(lastPart)) {
@@ -47,9 +47,9 @@ const baseNodeTypeDefinitions: Record<string, NodeTypeDefinition> = {
       type: "portfolio-start-node",
       position,
       data: {
-        name: "Portfolio Input",
-        description: "Enter your portfolio including tickers, shares, and prices. Connect this node to Analysts to generate insights.",
-        status: "Idle",
+        name: "组合输入",
+        description: "输入你的持仓、数量和价格，并连接到分析师节点生成洞察。",
+        status: "空闲",
       },
     }),
   },
@@ -59,9 +59,9 @@ const baseNodeTypeDefinitions: Record<string, NodeTypeDefinition> = {
       type: "portfolio-manager-node",
       position,
       data: {
-        name: "Portfolio Manager",
-        description: "Generates investment decisions based on input from Analysts.",
-        status: "Idle",
+        name: "组合经理",
+        description: "根据分析师输入生成最终投资决策。",
+        status: "空闲",
       },
     }),
   },
@@ -71,9 +71,9 @@ const baseNodeTypeDefinitions: Record<string, NodeTypeDefinition> = {
       type: "stock-analyzer-node",
       position,
       data: {
-        name: "Stock Input",
-        description: "Enter individual stocks and connect this node to Analysts to generate insights.",
-        status: "Idle",
+        name: "股票输入",
+        description: "输入股票代码，并连接到分析师节点生成洞察。",
+        status: "空闲",
       },
     }),
   },
@@ -99,7 +99,7 @@ const getNodeTypeDefinitions = async (): Promise<Record<string, NodeTypeDefiniti
         data: {
           name: agent.display_name,
           description: agent.investing_style || "",
-          status: "Idle",
+          status: "空闲",
         },
       }),
     };

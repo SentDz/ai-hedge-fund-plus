@@ -134,6 +134,24 @@ def get_models_list():
     ]
 
 
+def get_openai_compatible_model(
+    model_name: str,
+    *,
+    base_url: str,
+    api_key: str | None = None,
+    headers: dict | None = None,
+) -> ChatOpenAI:
+    resolved_api_key = api_key or "sk-local"
+    kwargs = {
+        "model": model_name,
+        "api_key": resolved_api_key,
+        "base_url": base_url,
+    }
+    if headers:
+        kwargs["model_kwargs"] = {"extra_headers": headers}
+    return ChatOpenAI(**kwargs)
+
+
 def get_model(model_name: str, model_provider: ModelProvider, api_keys: dict = None) -> ChatOpenAI | ChatGroq | ChatOllama | GigaChat | None:
     if model_provider == ModelProvider.GROQ:
         api_key = (api_keys or {}).get("GROQ_API_KEY") or os.getenv("GROQ_API_KEY")

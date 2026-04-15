@@ -7,7 +7,7 @@ import { CardContent } from '@/components/ui/card';
 import { ModelSelector } from '@/components/ui/llm-selector';
 import { useFlowContext } from '@/contexts/flow-context';
 import { useNodeContext } from '@/contexts/node-context';
-import { getModels, LanguageModel } from '@/data/models';
+import { getLanguageModelKey, getModels, LanguageModel } from '@/data/models';
 import { useNodeState } from '@/hooks/use-node-state';
 import { cn } from '@/lib/utils';
 import { type AgentNode } from '../types';
@@ -73,6 +73,15 @@ export function AgentNode({
     setSelectedModel(null);
   };
 
+  const localizedStatus =
+    status === 'IN_PROGRESS'
+      ? '处理中'
+      : status === 'COMPLETE'
+      ? '已完成'
+      : status === 'ERROR'
+      ? '错误'
+      : '空闲';
+
   return (
     <NodeShell
       id={id}
@@ -88,14 +97,14 @@ export function AgentNode({
         <div className="border-t border-border p-3">
           <div className="flex flex-col gap-2">
             <div className="text-subtitle text-primary flex items-center gap-1">
-              Status
+              状态
             </div>
 
             <div className={cn(
               "text-foreground text-xs rounded p-2 border border-status",
               isInProgress ? "gradient-animation" : getStatusColor(status)
             )}>
-              <span className="capitalize">{status.toLowerCase().replace(/_/g, ' ')}</span>
+              <span>{localizedStatus}</span>
             </div>
             
             {nodeData.message && (
@@ -107,25 +116,25 @@ export function AgentNode({
             <Accordion type="single" collapsible>
               <AccordionItem value="advanced" className="border-none">
                 <AccordionTrigger className="!text-subtitle text-primary">
-                  Advanced
+                  高级设置
                 </AccordionTrigger>
                 <AccordionContent className="pt-2">
                   <div className="flex flex-col gap-2">
                     <div className="text-subtitle text-primary flex items-center gap-1">
-                      Model
+                      模型
                     </div>
                     <ModelSelector
                       models={availableModels}
-                      value={selectedModel?.model_name || ""}
+                      value={getLanguageModelKey(selectedModel)}
                       onChange={handleModelChange}
-                      placeholder="Auto"
+                      placeholder="自动"
                     />
                     {selectedModel && (
                       <button
                         onClick={handleUseGlobalModel}
                         className="text-subtitle text-primary hover:text-foreground transition-colors text-left"
                       >
-                        Reset to Auto
+                        恢复为自动
                       </button>
                     )}
                   </div>

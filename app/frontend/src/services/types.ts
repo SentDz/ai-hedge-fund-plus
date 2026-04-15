@@ -8,8 +8,9 @@ export enum ModelProvider {
 
 export interface AgentModelConfig {
   agent_id: string;
+  model_id?: number;
   model_name?: string;
-  model_provider?: ModelProvider;
+  model_provider?: string;
 }
 
 export interface GraphNode {

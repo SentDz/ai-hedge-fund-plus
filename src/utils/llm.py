@@ -2,7 +2,8 @@
 
 import json
 from pydantic import BaseModel
-from src.llm.models import get_model, get_model_info
+from app.backend.services.custom_model_service import CustomModelService
+from src.llm.models import get_model, get_model_info, get_openai_compatible_model
 from src.utils.progress import progress
 from src.graph.state import AgentState
 
@@ -31,8 +32,11 @@ def call_llm(
     """
     
     # Extract model configuration if state is provided and agent_name is available
+    selection = None
     if state and agent_name:
-        model_name, model_provider = get_agent_model_config(state, agent_name)
+        selection = get_agent_model_selection(state, agent_name)
+        model_name = selection["model_name"]
+        model_provider = selection["model_provider"]
     else:
         # Use system defaults when no state or agent_name is provided
         model_name = "gpt-4.1"
@@ -45,11 +49,25 @@ def call_llm(
         if request and hasattr(request, 'api_keys'):
             api_keys = request.api_keys
 
-    model_info = get_model_info(model_name, model_provider)
-    llm = get_model(model_name, model_provider, api_keys)
+    custom_runtime_model = None
+    if selection and selection.get("model_id"):
+        custom_runtime_model = CustomModelService.get_runtime_model_config(selection["model_id"])
+        if not custom_runtime_model:
+            raise ValueError(f"Custom model id {selection['model_id']} was not found or is inactive.")
+        llm = get_openai_compatible_model(
+            custom_runtime_model["model_name"],
+            base_url=custom_runtime_model["base_url"],
+            api_key=custom_runtime_model.get("api_key"),
+            headers=custom_runtime_model.get("headers"),
+        )
+        has_json_mode = bool(custom_runtime_model.get("supports_json_mode", True))
+    else:
+        model_info = get_model_info(model_name, model_provider)
+        llm = get_model(model_name, model_provider, api_keys)
+        has_json_mode = not (model_info and not model_info.has_json_mode())
 
     # For non-JSON support models, we can use structured output
-    if not (model_info and not model_info.has_json_mode()):
+    if has_json_mode:
         llm = llm.with_structured_output(
             pydantic_model,
             method="json_mode",
@@ -62,7 +80,7 @@ def call_llm(
             result = llm.invoke(prompt)
 
             # For non-JSON support models, we need to extract and parse the JSON manually
-            if model_info and not model_info.has_json_mode():
+            if not has_json_mode:
                 parsed_result = extract_json_from_response(result.content)
                 if parsed_result:
                     return pydantic_model(**parsed_result)
@@ -119,6 +137,33 @@ def extract_json_from_response(content: str) -> dict | None:
     except Exception as e:
         print(f"Error extracting JSON from response: {e}")
     return None
+
+
+def get_agent_model_selection(state, agent_name):
+    """
+    Get the model selection for a specific agent from state.
+    Supports either builtin models or custom model ids.
+    """
+    request = state.get("metadata", {}).get("request")
+
+    if request and hasattr(request, "get_agent_model_selection"):
+        selection = request.get_agent_model_selection(agent_name)
+        if selection:
+            model_provider = selection.get("model_provider")
+            if hasattr(model_provider, "value"):
+                model_provider = model_provider.value
+            return {
+                "model_id": selection.get("model_id"),
+                "model_name": selection.get("model_name") or state.get("metadata", {}).get("model_name") or "gpt-4.1",
+                "model_provider": model_provider or state.get("metadata", {}).get("model_provider") or "OPENAI",
+            }
+
+    model_name, model_provider = get_agent_model_config(state, agent_name)
+    return {
+        "model_id": None,
+        "model_name": model_name,
+        "model_provider": model_provider,
+    }
 
 
 def get_agent_model_config(state, agent_name):

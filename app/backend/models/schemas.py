@@ -15,6 +15,7 @@ class FlowRunStatus(str, Enum):
 
 class AgentModelConfig(BaseModel):
     agent_id: str
+    model_id: Optional[int] = None
     model_name: Optional[str] = None
     model_provider: Optional[ModelProvider] = None
 
@@ -75,6 +76,11 @@ class BaseHedgeFundRequest(BaseModel):
 
     def get_agent_model_config(self, agent_id: str) -> tuple[str, ModelProvider]:
         """Get model configuration for a specific agent"""
+        selection = self.get_agent_model_selection(agent_id)
+        return selection["model_name"], selection["model_provider"]
+
+    def get_agent_model_selection(self, agent_id: str) -> Dict[str, Any]:
+        """Get the full model selection for a specific agent, including custom model id."""
         if self.agent_models:
             # Extract base agent key from unique node ID for matching
             base_agent_key = extract_base_agent_key(agent_id)
@@ -83,12 +89,17 @@ class BaseHedgeFundRequest(BaseModel):
                 # Check both unique node ID and base agent key for matches
                 config_base_key = extract_base_agent_key(config.agent_id)
                 if config.agent_id == agent_id or config_base_key == base_agent_key:
-                    return (
-                        config.model_name or self.model_name,
-                        config.model_provider or self.model_provider
-                    )
+                    return {
+                        "model_id": config.model_id,
+                        "model_name": config.model_name or self.model_name,
+                        "model_provider": config.model_provider or self.model_provider,
+                    }
         # Fallback to global model settings
-        return self.model_name, self.model_provider
+        return {
+            "model_id": None,
+            "model_name": self.model_name,
+            "model_provider": self.model_provider,
+        }
 
 
 class BacktestRequest(BaseHedgeFundRequest):
@@ -289,3 +300,84 @@ class ApiKeySummaryResponse(BaseModel):
 class ApiKeyBulkUpdateRequest(BaseModel):
     """Request to update multiple API keys at once"""
     api_keys: List[ApiKeyCreateRequest]
+
+
+class CustomModelEndpointCreateRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=200)
+    provider_label: str = Field(default="OpenAI Compatible", min_length=1, max_length=100)
+    base_url: str = Field(..., min_length=1, max_length=500)
+    api_key: Optional[str] = None
+    description: Optional[str] = None
+    headers: Optional[Dict[str, str]] = None
+    is_active: bool = True
+
+
+class CustomModelEndpointUpdateRequest(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=200)
+    provider_label: Optional[str] = Field(None, min_length=1, max_length=100)
+    base_url: Optional[str] = Field(None, min_length=1, max_length=500)
+    api_key: Optional[str] = None
+    description: Optional[str] = None
+    headers: Optional[Dict[str, str]] = None
+    is_active: Optional[bool] = None
+
+
+class CustomModelCreateRequest(BaseModel):
+    display_name: str = Field(..., min_length=1, max_length=200)
+    model_name: str = Field(..., min_length=1, max_length=200)
+    supports_json_mode: bool = True
+    is_active: bool = True
+
+
+class CustomModelUpdateRequest(BaseModel):
+    display_name: Optional[str] = Field(None, min_length=1, max_length=200)
+    model_name: Optional[str] = Field(None, min_length=1, max_length=200)
+    supports_json_mode: Optional[bool] = None
+    is_active: Optional[bool] = None
+
+
+class CustomModelResponse(BaseModel):
+    id: int
+    endpoint_id: int
+    endpoint_name: str
+    display_name: str
+    model_name: str
+    provider: str
+    source_type: str = "custom"
+    supports_json_mode: bool
+    is_active: bool
+    created_at: datetime
+    updated_at: Optional[datetime]
+
+    class Config:
+        from_attributes = True
+
+
+class CustomModelEndpointResponse(BaseModel):
+    id: int
+    name: str
+    provider_label: str
+    base_url: str
+    api_key: Optional[str]
+    description: Optional[str]
+    headers: Optional[Dict[str, str]]
+    is_active: bool
+    created_at: datetime
+    updated_at: Optional[datetime]
+
+    class Config:
+        from_attributes = True
+
+
+class CustomModelEndpointWithModelsResponse(CustomModelEndpointResponse):
+    models: List[CustomModelResponse] = []
+
+
+class CustomModelEndpointTestRequest(BaseModel):
+    model_name: Optional[str] = Field(default=None, min_length=1, max_length=200)
+
+
+class CustomModelEndpointTestResponse(BaseModel):
+    success: bool
+    message: str
+    available_models: Optional[List[str]] = None

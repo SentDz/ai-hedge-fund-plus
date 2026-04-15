@@ -49,7 +49,7 @@ export function OutputTab({ className }: OutputTabProps) {
       {/* Empty State */}
       {!outputData && sortedAgents.length === 0 && !isBacktestRun && (
         <div className="text-center py-8 text-muted-foreground">
-          No output to display. Run an analysis to see progress and results.
+          暂无输出内容。运行一次分析后，这里会显示进度和结果。
         </div>
       )}
     </div>

@@ -17,9 +17,9 @@ const FINANCIAL_API_KEYS: ApiKey[] = [
   {
     key: 'FINANCIAL_DATASETS_API_KEY',
     label: 'Financial Datasets API',
-    description: 'For getting financial data to power the hedge fund',
+    description: '用于获取项目所需的金融数据',
     url: 'https://financialdatasets.ai/',
-    placeholder: 'your-financial-datasets-api-key'
+    placeholder: '输入你的 Financial Datasets API Key'
   }
 ];
 
@@ -27,51 +27,51 @@ const LLM_API_KEYS: ApiKey[] = [
   {
     key: 'ANTHROPIC_API_KEY',
     label: 'Anthropic API',
-    description: 'For Claude models (claude-4-sonnet, claude-4.1-opus, etc.)',
+    description: '用于 Claude 系列模型（如 claude-4-sonnet、claude-4.1-opus）',
     url: 'https://anthropic.com/',
-    placeholder: 'your-anthropic-api-key'
+    placeholder: '输入你的 Anthropic API Key'
   },
   {
     key: 'DEEPSEEK_API_KEY',
     label: 'DeepSeek API',
-    description: 'For DeepSeek models (deepseek-chat, deepseek-reasoner, etc.)',
+    description: '用于 DeepSeek 系列模型（如 deepseek-chat、deepseek-reasoner）',
     url: 'https://deepseek.com/',
-    placeholder: 'your-deepseek-api-key'
+    placeholder: '输入你的 DeepSeek API Key'
   },
   {
     key: 'GROQ_API_KEY',
     label: 'Groq API',
-    description: 'For Groq-hosted models (deepseek, llama3, etc.)',
+    description: '用于 Groq 托管模型（如 deepseek、llama3）',
     url: 'https://groq.com/',
-    placeholder: 'your-groq-api-key'
+    placeholder: '输入你的 Groq API Key'
   },
   {
     key: 'GOOGLE_API_KEY',
     label: 'Google API',
-    description: 'For Gemini models (gemini-2.5-flash, gemini-2.5-pro)',
+    description: '用于 Gemini 系列模型（如 gemini-2.5-flash、gemini-2.5-pro）',
     url: 'https://ai.dev/',
-    placeholder: 'your-google-api-key'
+    placeholder: '输入你的 Google API Key'
   },
   {
     key: 'OPENAI_API_KEY',
     label: 'OpenAI API',
-    description: 'For OpenAI models (gpt-4o, gpt-4o-mini, etc.)',
+    description: '用于 OpenAI 模型（如 gpt-4o、gpt-4o-mini）',
     url: 'https://platform.openai.com/',
-    placeholder: 'your-openai-api-key'
+    placeholder: '输入你的 OpenAI API Key'
   },
   {
     key: 'OPENROUTER_API_KEY',
     label: 'OpenRouter API',
-    description: 'For OpenRouter models (gpt-4o, gpt-4o-mini, etc.)',
+    description: '用于 OpenRouter 模型',
     url: 'https://openrouter.ai/',
-    placeholder: 'your-openrouter-api-key'
+    placeholder: '输入你的 OpenRouter API Key'
   },
   {
     key: 'GIGACHAT_API_KEY',
     label: 'GigaChat API',
-    description: 'For GigaChat models (GigaChat-2-Max, etc.)',
+    description: '用于 GigaChat 模型（如 GigaChat-2-Max）',
     url: 'https://github.com/ai-forever/gigachat',
-    placeholder: 'your-gigachat-api-key'
+    placeholder: '输入你的 GigaChat API Key'
   }
 ];
 
@@ -106,7 +106,7 @@ export function ApiKeysSettings() {
       setApiKeys(keysData);
     } catch (err) {
       console.error('Failed to load API keys:', err);
-      setError('Failed to load API keys. Please try again.');
+      setError('加载 API 密钥失败，请稍后重试。');
     } finally {
       setLoading(false);
     }
@@ -138,7 +138,7 @@ export function ApiKeysSettings() {
       }
     } catch (err) {
       console.error(`Failed to save API key ${key}:`, err);
-      setError(`Failed to save ${key}. Please try again.`);
+      setError(`保存 ${key} 失败，请稍后重试。`);
     }
   };
 
@@ -159,7 +159,7 @@ export function ApiKeysSettings() {
       });
     } catch (err) {
       console.error(`Failed to delete API key ${key}:`, err);
-      setError(`Failed to delete ${key}. Please try again.`);
+      setError(`删除 ${key} 失败，请稍后重试。`);
     }
   };
 
@@ -224,15 +224,15 @@ export function ApiKeysSettings() {
     return (
       <div className="space-y-6">
         <div>
-          <h2 className="text-xl font-semibold text-primary mb-2">API Keys</h2>
+          <h2 className="text-xl font-semibold text-primary mb-2">API 密钥</h2>
           <p className="text-sm text-muted-foreground">
-            Loading API keys...
+            正在加载 API 密钥...
           </p>
         </div>
         <Card className="bg-panel border-gray-700 dark:border-gray-700">
           <CardContent className="p-6">
             <div className="text-sm text-muted-foreground">
-              Please wait while we load your API keys...
+              正在读取你的 API 密钥，请稍候...
             </div>
           </CardContent>
         </Card>
@@ -243,10 +243,10 @@ export function ApiKeysSettings() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-primary mb-2">API Keys</h2>
+        <h2 className="text-xl font-semibold text-primary mb-2">API 密钥</h2>
         <p className="text-sm text-muted-foreground">
-          Configure API endpoints and authentication credentials for financial data and language models.
-          Changes are automatically saved.
+          配置金融数据与语言模型所需的 API 接口和鉴权凭据。
+          修改会自动保存。
         </p>
       </div>
 
@@ -257,7 +257,7 @@ export function ApiKeysSettings() {
             <div className="flex items-start gap-3">
               <Key className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
               <div className="space-y-1">
-                <h4 className="text-sm font-medium text-red-500">Error</h4>
+                <h4 className="text-sm font-medium text-red-500">错误</h4>
                 <p className="text-xs text-muted-foreground">{error}</p>
                 <Button
                   variant="ghost"
@@ -268,7 +268,7 @@ export function ApiKeysSettings() {
                   }}
                   className="text-xs mt-2 p-0 h-auto text-red-500 hover:text-red-400"
                 >
-                  Try again
+                  重试
                 </Button>
               </div>
             </div>
@@ -278,16 +278,16 @@ export function ApiKeysSettings() {
 
       {/* Financial Data API Keys */}
       {renderApiKeySection(
-        'Financial Data',
-        'API keys for accessing financial market data and datasets.',
+        '金融数据',
+        '用于访问金融市场数据和数据集的 API 密钥。',
         FINANCIAL_API_KEYS,
         <Key className="h-4 w-4" />
       )}
 
       {/* LLM API Keys */}
       {renderApiKeySection(
-        'Language Models',
-        'API keys for accessing various large language model providers.',
+        '语言模型',
+        '用于访问各类大语言模型服务商的 API 密钥。',
         LLM_API_KEYS,
         <Key className="h-4 w-4" />
       )}
@@ -298,10 +298,10 @@ export function ApiKeysSettings() {
           <div className="flex items-start gap-3">
             <Key className="h-5 w-5 text-amber-500 mt-0.5 flex-shrink-0" />
             <div className="space-y-1">
-              <h4 className="text-sm font-medium text-amber-500">Security Note</h4>
+              <h4 className="text-sm font-medium text-amber-500">安全提示</h4>
               <p className="text-xs text-muted-foreground">
-                API keys are stored securely on your local system and changes are automatically saved. 
-                Keep your API keys secure and don't share them with others.
+                API 密钥会保存在你的本地系统中，修改会自动保存。
+                请妥善保管这些密钥，不要泄露给他人。
               </p>
             </div>
           </div>

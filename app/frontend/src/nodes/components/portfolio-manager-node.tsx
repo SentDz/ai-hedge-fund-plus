@@ -7,7 +7,7 @@ import { CardContent } from '@/components/ui/card';
 import { ModelSelector } from '@/components/ui/llm-selector';
 import { useFlowContext } from '@/contexts/flow-context';
 import { useNodeContext } from '@/contexts/node-context';
-import { getDefaultModel, getModels, LanguageModel } from '@/data/models';
+import { getDefaultModel, getLanguageModelKey, getModels, LanguageModel } from '@/data/models';
 import { useNodeState } from '@/hooks/use-node-state';
 import { useOutputNodeConnection } from '@/hooks/use-output-node-connection';
 import { cn } from '@/lib/utils';
@@ -91,6 +91,15 @@ export function PortfolioManagerNode({
   // Get connected agent IDs
   const { connectedAgentIds } = useOutputNodeConnection(id);
 
+  const localizedStatus =
+    status === 'IN_PROGRESS'
+      ? '处理中'
+      : status === 'COMPLETE'
+      ? '已完成'
+      : status === 'ERROR'
+      ? '错误'
+      : '空闲';
+
   return (
     <>
       <NodeShell
@@ -99,7 +108,7 @@ export function PortfolioManagerNode({
         isConnectable={isConnectable}
         icon={<Brain className="h-5 w-5" />}
         iconColor={getStatusColor(status)}
-        name={data.name || 'Portfolio Manager'}
+        name={data.name || '组合经理'}
         description={data.description}
         hasRightHandle={false}
         status={status}
@@ -109,7 +118,7 @@ export function PortfolioManagerNode({
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <div className="text-subtitle text-primary flex items-center gap-1">
-                  Status
+                  状态
                 </div>
 
                 <div
@@ -118,9 +127,7 @@ export function PortfolioManagerNode({
                     isInProgress ? 'gradient-animation' : getStatusColor(status)
                   )}
                 >
-                  <span className="capitalize">
-                    {status.toLowerCase().replace(/_/g, ' ')}
-                  </span>
+                  <span>{localizedStatus}</span>
                 </div>
               </div>
               <div className='flex flex-col gap-2'>
@@ -129,19 +136,19 @@ export function PortfolioManagerNode({
                     size="sm"
                     onClick={() => setIsDialogOpen(true)}
                   >
-                    View Investment Report
+                    查看投资报告
                   </Button>
                 )}
               </div>
               <div className="flex flex-col gap-2">
                 <div className="text-subtitle text-primary flex items-center gap-1">
-                  Model
+                  模型
                 </div>
                 <ModelSelector
                   models={availableModels}
-                  value={selectedModel?.model_name || ''}
+                  value={getLanguageModelKey(selectedModel)}
                   onChange={handleModelChange}
-                  placeholder="Auto"
+                  placeholder="自动"
                 />
               </div>
             </div>

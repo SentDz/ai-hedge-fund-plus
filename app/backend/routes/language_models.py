@@ -1,8 +1,11 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from typing import List, Dict, Any
 
 from app.backend.models.schemas import ErrorResponse
+from app.backend.database import get_db
 from app.backend.services.ollama_service import OllamaService
+from app.backend.services.custom_model_service import custom_model_service
+from sqlalchemy.orm import Session
 from src.llm.models import get_models_list
 
 router = APIRouter(prefix="/language-models")
@@ -17,11 +20,12 @@ ollama_service = OllamaService()
         500: {"model": ErrorResponse, "description": "Internal server error"},
     },
 )
-async def get_language_models():
+async def get_language_models(db: Session = Depends(get_db)):
     """Get the list of available cloud-based and Ollama language models."""
     try:
         # Start with cloud models
         models = get_models_list()
+        models.extend(custom_model_service.list_language_models(db))
         
         # Add available Ollama models (handles all checking internally)
         ollama_models = await ollama_service.get_available_models()
@@ -59,4 +63,4 @@ async def get_language_model_providers():
         
         return {"providers": list(providers.values())}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to retrieve providers: {str(e)}") 
+        raise HTTPException(status_code=500, detail=f"Failed to retrieve providers: {str(e)}")

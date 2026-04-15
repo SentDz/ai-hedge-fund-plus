@@ -24,7 +24,7 @@ def extract_base_agent_key(unique_id: str) -> str:
     """
     # For agent nodes, remove the last underscore and 6-character suffix
     parts = unique_id.split('_')
-    if len(parts) >= 2:
+    if len(parts) >= 3:
         last_part = parts[-1]
         # If the last part is a 6-character alphanumeric string, it's likely our suffix
         if len(last_part) == 6 and re.match(r'^[a-z0-9]+$', last_part):

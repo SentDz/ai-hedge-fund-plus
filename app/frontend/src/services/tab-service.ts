@@ -39,8 +39,8 @@ export class TabService {
   static createSettingsTab(): TabData & { content: ReactNode } {
     return {
       type: 'settings',
-      title: 'Settings',
-      content: TabService.createTabContent({ type: 'settings', title: 'Settings' }),
+      title: '设置',
+      content: TabService.createTabContent({ type: 'settings', title: '设置' }),
     };
   }
 
