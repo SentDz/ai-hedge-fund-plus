@@ -21,6 +21,13 @@ from src.data.models import (
     InsiderTradeResponse,
     CompanyFactsResponse,
 )
+from src.market_data.interface import (
+    get_company_news_for_symbol,
+    get_financial_metrics_for_symbol,
+    get_insider_trades_for_symbol,
+    get_prices_for_symbol,
+    is_cn_market_symbol,
+)
 
 # Global cache instance
 _cache = get_cache()
@@ -60,7 +67,7 @@ def _make_api_request(url: str, headers: dict, method: str = "GET", json_data: d
         return response
 
 
-def get_prices(ticker: str, start_date: str, end_date: str, api_key: str = None) -> list[Price]:
+def _legacy_get_prices(ticker: str, start_date: str, end_date: str, api_key: str = None) -> list[Price]:
     """Fetch price data from cache or API."""
     # Create a cache key that includes all parameters to ensure exact matches
     cache_key = f"{ticker}_{start_date}_{end_date}"
@@ -96,7 +103,17 @@ def get_prices(ticker: str, start_date: str, end_date: str, api_key: str = None)
     return prices
 
 
-def get_financial_metrics(
+def _get_market_data_prices(ticker: str, start_date: str, end_date: str, api_key: str = None) -> list[Price]:
+    return get_prices_for_symbol(ticker, start_date, end_date)
+
+
+def get_prices(ticker: str, start_date: str, end_date: str, api_key: str = None) -> list[Price]:
+    if is_cn_market_symbol(ticker):
+        return _get_market_data_prices(ticker, start_date, end_date, api_key=api_key)
+    return _legacy_get_prices(ticker, start_date, end_date, api_key=api_key)
+
+
+def _legacy_get_financial_metrics(
     ticker: str,
     end_date: str,
     period: str = "ttm",
@@ -136,6 +153,28 @@ def get_financial_metrics(
     # Cache the results as dicts using the comprehensive cache key
     _cache.set_financial_metrics(cache_key, [m.model_dump() for m in financial_metrics])
     return financial_metrics
+
+
+def _get_market_data_financial_metrics(
+    ticker: str,
+    end_date: str,
+    period: str = "ttm",
+    limit: int = 10,
+    api_key: str = None,
+) -> list[FinancialMetrics]:
+    return get_financial_metrics_for_symbol(ticker, end_date, period=period, limit=limit)
+
+
+def get_financial_metrics(
+    ticker: str,
+    end_date: str,
+    period: str = "ttm",
+    limit: int = 10,
+    api_key: str = None,
+) -> list[FinancialMetrics]:
+    if is_cn_market_symbol(ticker):
+        return _get_market_data_financial_metrics(ticker, end_date, period=period, limit=limit, api_key=api_key)
+    return _legacy_get_financial_metrics(ticker, end_date, period=period, limit=limit, api_key=api_key)
 
 
 def search_line_items(
@@ -180,7 +219,7 @@ def search_line_items(
     return search_results[:limit]
 
 
-def get_insider_trades(
+def _legacy_get_insider_trades(
     ticker: str,
     end_date: str,
     start_date: str | None = None,
@@ -246,7 +285,29 @@ def get_insider_trades(
     return all_trades
 
 
-def get_company_news(
+def _get_market_data_insider_trades(
+    ticker: str,
+    end_date: str,
+    start_date: str | None = None,
+    limit: int = 1000,
+    api_key: str = None,
+) -> list[InsiderTrade]:
+    return get_insider_trades_for_symbol(ticker, end_date, start_date=start_date, limit=limit)
+
+
+def get_insider_trades(
+    ticker: str,
+    end_date: str,
+    start_date: str | None = None,
+    limit: int = 1000,
+    api_key: str = None,
+) -> list[InsiderTrade]:
+    if is_cn_market_symbol(ticker):
+        return _get_market_data_insider_trades(ticker, end_date, start_date=start_date, limit=limit, api_key=api_key)
+    return _legacy_get_insider_trades(ticker, end_date, start_date=start_date, limit=limit, api_key=api_key)
+
+
+def _legacy_get_company_news(
     ticker: str,
     end_date: str,
     start_date: str | None = None,
@@ -310,6 +371,28 @@ def get_company_news(
     # Cache the results using the comprehensive cache key
     _cache.set_company_news(cache_key, [news.model_dump() for news in all_news])
     return all_news
+
+
+def _get_market_data_company_news(
+    ticker: str,
+    end_date: str,
+    start_date: str | None = None,
+    limit: int = 1000,
+    api_key: str = None,
+) -> list[CompanyNews]:
+    return get_company_news_for_symbol(ticker, end_date, start_date=start_date, limit=limit)
+
+
+def get_company_news(
+    ticker: str,
+    end_date: str,
+    start_date: str | None = None,
+    limit: int = 1000,
+    api_key: str = None,
+) -> list[CompanyNews]:
+    if is_cn_market_symbol(ticker):
+        return _get_market_data_company_news(ticker, end_date, start_date=start_date, limit=limit, api_key=api_key)
+    return _legacy_get_company_news(ticker, end_date, start_date=start_date, limit=limit, api_key=api_key)
 
 
 def get_market_cap(

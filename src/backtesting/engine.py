@@ -13,7 +13,7 @@ from .portfolio import Portfolio
 from .types import PerformanceMetrics, PortfolioValuePoint
 from .valuation import calculate_portfolio_value, compute_exposures
 from .output import OutputBuilder
-from .benchmarks import BenchmarkCalculator
+from .benchmarks import BenchmarkCalculator, get_default_benchmark_ticker
 
 from src.tools.api import (
     get_company_news,
@@ -53,6 +53,7 @@ class BacktestEngine:
         self._model_name = model_name
         self._model_provider = model_provider
         self._selected_analysts = selected_analysts
+        self._benchmark_ticker = get_default_benchmark_ticker(tickers)
 
         self._portfolio = Portfolio(
             tickers=tickers,
@@ -89,8 +90,8 @@ class BacktestEngine:
             get_insider_trades(ticker, self._end_date, start_date=self._start_date, limit=1000)
             get_company_news(ticker, self._end_date, start_date=self._start_date, limit=1000)
         
-        # Preload data for SPY for benchmark comparison
-        get_prices("SPY", self._start_date, self._end_date)
+        # Preload data for the market-appropriate benchmark
+        get_prices(self._benchmark_ticker, self._start_date, self._end_date)
 
 
     def run_backtest(self) -> PerformanceMetrics:
@@ -173,7 +174,7 @@ class BacktestEngine:
                 portfolio=self._portfolio,
                 performance_metrics=self._performance_metrics,
                 total_value=total_value,
-                benchmark_return_pct=self._benchmark.get_return_pct("SPY", self._start_date, current_date_str),
+                benchmark_return_pct=self._benchmark.get_return_pct(self._benchmark_ticker, self._start_date, current_date_str),
             )
             # Prepend today's rows to historical rows so latest day is on top
             self._table_rows = rows + self._table_rows

@@ -3,6 +3,13 @@ from __future__ import annotations
 import pandas as pd
 
 from src.tools.api import get_price_data
+from src.market_data.interface import is_cn_market_symbol
+
+
+def get_default_benchmark_ticker(tickers: list[str]) -> str:
+    if tickers and all(is_cn_market_symbol(ticker) for ticker in tickers):
+        return "000300.SH"
+    return "SPY"
 
 
 class BenchmarkCalculator:

@@ -12,6 +12,7 @@ from src.tools.api import (
     get_financial_metrics,
     get_insider_trades,
 )
+from src.backtesting.benchmarks import get_default_benchmark_ticker
 from app.backend.services.graph import run_graph_async, parse_hedge_fund_response
 from app.backend.services.portfolio import create_portfolio
 
@@ -56,6 +57,7 @@ class BacktestService:
         self.model_provider = model_provider
         self.request = request
         self.portfolio_values = []
+        self.benchmark_ticker = get_default_benchmark_ticker(tickers)
 
     def execute_trade(self, ticker: str, action: str, quantity: float, current_price: float) -> int:
         """
@@ -234,6 +236,7 @@ class BacktestService:
             get_financial_metrics(ticker, self.end_date, limit=10, api_key=api_key)
             get_insider_trades(ticker, self.end_date, start_date=self.start_date, limit=1000, api_key=api_key)
             get_company_news(ticker, self.end_date, start_date=self.start_date, limit=1000, api_key=api_key)
+        get_prices(self.benchmark_ticker, self.start_date, self.end_date, api_key=api_key)
 
     def _update_performance_metrics(self, performance_metrics: Dict[str, Any]):
         """Update performance metrics using daily returns."""
