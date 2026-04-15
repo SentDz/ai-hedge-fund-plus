@@ -1,0 +1,237 @@
+INFO:     127.0.0.1:50178 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50562 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:50178 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50562 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50178 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50562 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:50178 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:50178 - "GET /ollama/models/recommended HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50178 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:50178 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:50178 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50178 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58527 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57886 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58527 - "GET /ollama/models/recommended HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57886 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52550 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58527 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57886 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:56053 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:52550 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58527 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57886 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:56053 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:52550 - "OPTIONS /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58527 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:57886 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:56053 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:52550 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:58527 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57886 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52550 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58527 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57886 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52550 - "POST /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52550 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52550 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52550 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52550 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56053 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50562 - "GET /ollama/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50178 - "GET /ollama/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49943 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49943 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49944 - "GET /market/kline?symbol=600519.SH&start_date=2024-03-01&end_date=2024-03-31 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:49943 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49990 - "GET /market/kline?symbol=600519.SH&start_date=2024-03-01&end_date=2024-03-31 HTTP/1.1" 500 Internal Server Error
+INFO:     127.0.0.1:58782 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49516 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58782 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49516 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58782 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55605 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49516 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49516 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:49516 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:49516 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49516 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61384 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61384 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61384 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61384 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61384 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61384 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61384 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:61384 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:64218 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64218 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63918 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63918 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63918 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63918 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:63918 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:63918 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63918 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:49524 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:49524 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:49524 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:49524 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49524 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50583 - "OPTIONS /custom-models/endpoints HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50583 - "POST /custom-models/endpoints HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50583 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49997 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50277 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49997 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50277 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50277 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:50277 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:50277 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50277 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58349 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58349 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58349 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58349 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63459 - "OPTIONS /custom-models/endpoints/1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63459 - "POST /custom-models/endpoints/1/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63459 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63459 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61194 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:51334 - "GET /api-keys HTTP/1.1" 307 Temporary Redirect
+INFO:     127.0.0.1:51334 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "GET /api-keys/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "GET /language-models/providers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "GET /custom-models/endpoints?include_inactive=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "OPTIONS /custom-models/endpoints/1/test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51334 - "POST /custom-models/endpoints/1/test HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55835 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55835 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55835 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64233 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64233 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64233 - "OPTIONS /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64233 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64233 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64233 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64233 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53541 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53541 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53541 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53541 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56757 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56757 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56757 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56757 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56757 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56757 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56757 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56757 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56420 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56420 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56420 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56420 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56420 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56420 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56420 - "OPTIONS /hedge-fund/run HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56420 - "POST /hedge-fund/run HTTP/1.1" 200 OK
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+Event generator cancelled
+INFO:     127.0.0.1:54184 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54184 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51113 - "POST /hedge-fund/run HTTP/1.1" 200 OK
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+INFO:     127.0.0.1:51113 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64391 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64391 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61726 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50555 - "POST /hedge-fund/run HTTP/1.1" 200 OK
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+INFO:     127.0.0.1:54381 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /flows/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /hedge-fund/agents HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "GET /language-models/ HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54381 - "POST /hedge-fund/run HTTP/1.1" 200 OK
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+INFO:     127.0.0.1:59004 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59004 - "PUT /flows/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59708 - "POST /hedge-fund/run HTTP/1.1" 200 OK
+Error fetching company facts: 300750 - 404
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}
+INFO:     127.0.0.1:61646 - "POST /hedge-fund/run HTTP/1.1" 200 OK
+Error fetching company facts: 300750 - 404
+Error in LLM call after 3 attempts: Error code: 401 - {'error': {'message': 'Incorrect API key provided: sk-My4rV***************************************v10r. You can find your API key at https://platform.openai.com/account/api-keys.', 'type': 'invalid_request_error', 'code': 'invalid_api_key', 'param': None}, 'status': 401}

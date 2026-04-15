@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 
 from app.backend.main import app
+from app.backend.routes.market import get_realtime_quotes_payload
 
 
 def test_market_kline_returns_candles(monkeypatch):
@@ -67,3 +68,41 @@ def test_market_realtime_quotes_returns_quotes(monkeypatch):
 
     assert response.status_code == 200
     assert response.json()["quotes"]["600519.SH"]["price"] == 1688.0
+
+
+def test_get_realtime_quotes_payload_accepts_provider_symbol_field(monkeypatch):
+    monkeypatch.setattr(
+        "app.backend.routes.market.get_realtime_quotes",
+        lambda *_args, **_kwargs: {
+            "600519.SH": {
+                "symbol": "600519.SH",
+                "price": 1688.0,
+                "open": 1670.0,
+                "high": 1690.0,
+                "low": 1668.0,
+                "previous_close": 1666.0,
+                "volume": 123456,
+                "source": "cn_akshare",
+            }
+        },
+    )
+
+    payload = get_realtime_quotes_payload(["600519.SH"])
+
+    assert payload["quotes"]["600519.SH"]["symbol"] == "600519.SH"
+    assert payload["quotes"]["600519.SH"]["price"] == 1688.0
+
+
+def test_market_kline_returns_502_when_provider_errors(monkeypatch):
+    monkeypatch.setattr(
+        "app.backend.routes.market.get_kline_payload",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("provider unavailable")),
+    )
+
+    response = TestClient(app, raise_server_exceptions=False).get(
+        "/market/kline",
+        params={"symbol": "600519.SH", "start_date": "2024-01-01", "end_date": "2024-01-31"},
+    )
+
+    assert response.status_code == 502
+    assert "K-line" in response.json()["detail"]
