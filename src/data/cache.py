@@ -7,6 +7,7 @@ class Cache:
         self._line_items_cache: dict[str, list[dict[str, any]]] = {}
         self._insider_trades_cache: dict[str, list[dict[str, any]]] = {}
         self._company_news_cache: dict[str, list[dict[str, any]]] = {}
+        self._market_data_bundle_cache: dict[str, dict[str, any]] = {}
 
     def _merge_data(self, existing: list[dict] | None, new_data: list[dict], key_field: str) -> list[dict]:
         """Merge existing and new data, avoiding duplicates based on a key field."""
@@ -60,6 +61,14 @@ class Cache:
     def set_company_news(self, ticker: str, data: list[dict[str, any]]):
         """Append new company news to cache."""
         self._company_news_cache[ticker] = self._merge_data(self._company_news_cache.get(ticker), data, key_field="date")
+
+    def get_market_data_bundle(self, cache_key: str) -> dict[str, any] | None:
+        """Get cached market-data bundle if available."""
+        return self._market_data_bundle_cache.get(cache_key)
+
+    def set_market_data_bundle(self, cache_key: str, data: dict[str, any]):
+        """Cache a materialized market-data bundle."""
+        self._market_data_bundle_cache[cache_key] = data
 
 
 # Global cache instance

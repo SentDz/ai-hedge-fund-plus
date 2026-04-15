@@ -17,6 +17,10 @@ def get_provider(name: str) -> BaseMarketDataProvider | None:
 
 
 def _bootstrap_registry() -> None:
+    from src.market_data.providers.cn_akshare_provider import CNAkshareProvider
+    from src.market_data.providers.cn_baostock_provider import CNBaoStockProvider
     from src.market_data.providers.financial_datasets_provider import FinancialDatasetsProvider
 
+    register_provider(CNAkshareProvider())
+    register_provider(CNBaoStockProvider())
     register_provider(FinancialDatasetsProvider())
