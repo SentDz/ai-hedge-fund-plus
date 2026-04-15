@@ -58,6 +58,46 @@ class ErrorResponse(BaseModel):
     error: str | None = None
 
 
+class KlineCandle(BaseModel):
+    time: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float
+
+
+class KlineResponse(BaseModel):
+    symbol: str
+    interval: str = "1d"
+    candles: List[KlineCandle]
+
+
+class MarketSearchItem(BaseModel):
+    symbol: str
+    name: str
+    market: str
+
+
+class MarketSearchResponse(BaseModel):
+    items: List[MarketSearchItem]
+
+
+class RealtimeQuoteItem(BaseModel):
+    symbol: str
+    price: Optional[float] = None
+    open: Optional[float] = None
+    high: Optional[float] = None
+    low: Optional[float] = None
+    previous_close: Optional[float] = None
+    volume: Optional[float] = None
+    source: Optional[str] = None
+
+
+class RealtimeQuotesResponse(BaseModel):
+    quotes: Dict[str, RealtimeQuoteItem]
+
+
 # Base class for shared fields between HedgeFundRequest and BacktestRequest
 class BaseHedgeFundRequest(BaseModel):
     tickers: List[str]
