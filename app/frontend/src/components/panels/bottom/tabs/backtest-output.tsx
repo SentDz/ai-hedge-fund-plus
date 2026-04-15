@@ -1,8 +1,23 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useLayoutContext } from '@/contexts/layout-context';
 import { cn } from '@/lib/utils';
 import { MoreHorizontal } from 'lucide-react';
 import { getActionColor } from './output-tab-utils';
+
+function TickerButton({ ticker }: { ticker: string }) {
+  const { openMarketSymbol } = useLayoutContext();
+
+  return (
+    <button
+      type="button"
+      className="font-medium text-cyan-500 transition-colors hover:text-cyan-400 hover:underline"
+      onClick={() => openMarketSymbol(ticker)}
+    >
+      {ticker}
+    </button>
+  );
+}
 
 // Component for displaying backtest progress
 function BacktestProgress({ agentData }: { agentData: Record<string, any> }) {
@@ -12,8 +27,6 @@ function BacktestProgress({ agentData }: { agentData: Record<string, any> }) {
   
   // Get the latest backtest result from the backtest results array
   const backtestResults = backtestAgent.backtestResults || [];
-  const latestBacktestResult = backtestResults.length > 0 ? backtestResults[backtestResults.length - 1] : null;
-  
   return (
     <Card className="bg-transparent mb-4">
       <CardHeader>
@@ -26,6 +39,7 @@ function BacktestProgress({ agentData }: { agentData: Record<string, any> }) {
             <MoreHorizontal className="h-4 w-4 text-yellow-500" />
             <span className="font-medium">回测执行器</span>
             <span className="text-yellow-500 flex-1">{backtestAgent.message || backtestAgent.status}</span>
+            <span className="text-xs text-muted-foreground">{backtestResults.length} updates</span>
           </div>
         </div>
       </CardContent>
@@ -121,7 +135,9 @@ function BacktestTradingTable({ agentData }: { agentData: Record<string, any> })
                   return (
                     <TableRow key={idx}>
                       <TableCell className="font-medium">{row.date}</TableCell>
-                      <TableCell className="font-medium text-cyan-500">{row.ticker}</TableCell>
+                      <TableCell className="font-medium">
+                        <TickerButton ticker={row.ticker} />
+                      </TableCell>
                       <TableCell>
                         <span className={cn("font-medium", getActionColor(row.action || ''))}>
                           {row.action?.toUpperCase() || 'HOLD'}
@@ -156,8 +172,6 @@ function BacktestResults({ outputData }: { outputData: any }) {
     return null;
   }
 
-  console.log("outputData", outputData);
-  
   if (!outputData.performance_metrics) {
     return (
       <Card className="bg-transparent mb-4">
@@ -277,7 +291,9 @@ function BacktestResults({ outputData }: { outputData: any }) {
               <TableBody>
                 {Object.entries(final_portfolio.positions).map(([ticker, position]: [string, any]) => (
                   <TableRow key={ticker}>
-                    <TableCell className="font-medium">{ticker}</TableCell>
+                    <TableCell className="font-medium">
+                      <TickerButton ticker={ticker} />
+                    </TableCell>
                     <TableCell className={cn(position.long > 0 ? "text-green-500" : "text-muted-foreground")}>
                       {position.long}
                     </TableCell>

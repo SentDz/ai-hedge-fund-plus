@@ -81,4 +81,44 @@ export interface BacktestPerformanceMetrics {
   long_short_ratio?: number;
   gross_exposure?: number;
   net_exposure?: number;
-} 
+}
+
+export interface KlineCandle {
+  time: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface KlineResponse {
+  symbol: string;
+  interval: string;
+  candles: KlineCandle[];
+}
+
+export interface MarketSearchItem {
+  symbol: string;
+  name: string;
+  market: string;
+}
+
+export interface MarketSearchResponse {
+  items: MarketSearchItem[];
+}
+
+export interface RealtimeQuoteItem {
+  symbol: string;
+  price?: number | null;
+  open?: number | null;
+  high?: number | null;
+  low?: number | null;
+  previous_close?: number | null;
+  volume?: number | null;
+  source?: string | null;
+}
+
+export interface RealtimeQuotesResponse {
+  quotes: Record<string, RealtimeQuoteItem>;
+}

@@ -4,7 +4,10 @@ import { LanguageModel } from '@/data/models';
 import { extractBaseAgentKey } from '@/data/node-mappings';
 import { flowConnectionManager } from '@/hooks/use-flow-connection';
 import {
-  HedgeFundRequest
+  HedgeFundRequest,
+  KlineResponse,
+  MarketSearchResponse,
+  RealtimeQuotesResponse,
 } from '@/services/types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
@@ -44,6 +47,46 @@ export const api = {
       console.error('Failed to fetch models:', error);
       throw error;
     }
+  },
+
+  searchStocks: async (query: string): Promise<MarketSearchResponse> => {
+    const params = new URLSearchParams({ query });
+    const response = await fetch(`${API_BASE_URL}/market/stock-search?${params.toString()}`);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
+  },
+
+  getKline: async (
+    symbol: string,
+    startDate: string,
+    endDate: string,
+    interval = '1d',
+  ): Promise<KlineResponse> => {
+    const params = new URLSearchParams({
+      symbol,
+      start_date: startDate,
+      end_date: endDate,
+      interval,
+    });
+    const response = await fetch(`${API_BASE_URL}/market/kline?${params.toString()}`);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
+  },
+
+  getRealtimeQuotes: async (symbols: string[]): Promise<RealtimeQuotesResponse> => {
+    const params = new URLSearchParams({ symbols: symbols.join(',') });
+    const response = await fetch(`${API_BASE_URL}/market/realtime-quotes?${params.toString()}`);
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
   },
 
   /**

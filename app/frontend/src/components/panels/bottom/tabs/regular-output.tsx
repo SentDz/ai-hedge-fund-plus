@@ -1,10 +1,25 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useLayoutContext } from '@/contexts/layout-context';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import { getActionColor, getDisplayName, getSignalColor, getStatusIcon } from './output-tab-utils';
 import { ReasoningContent } from './reasoning-content';
+
+function TickerButton({ ticker }: { ticker: string }) {
+  const { openMarketSymbol } = useLayoutContext();
+
+  return (
+    <button
+      type="button"
+      className="font-medium text-cyan-500 transition-colors hover:text-cyan-400 hover:underline"
+      onClick={() => openMarketSymbol(ticker)}
+    >
+      {ticker}
+    </button>
+  );
+}
 
 // Progress Section Component
 function ProgressSection({ sortedAgents }: { sortedAgents: [string, any][] }) {
@@ -26,7 +41,7 @@ function ProgressSection({ sortedAgents }: { sortedAgents: [string, any][] }) {
                 <StatusIcon className={cn("h-4 w-4 flex-shrink-0", color)} />
                 <span className="font-medium">{displayName}</span>
                 {data.ticker && (
-                  <span>[{data.ticker}]</span>
+                  <span>[<TickerButton ticker={data.ticker} />]</span>
                 )}
                 <span className={cn("flex-1", color)}>
                   {data.message || data.status}
@@ -67,7 +82,9 @@ function SummarySection({ outputData }: { outputData: any }) {
           <TableBody>
             {Object.entries(outputData.decisions).map(([ticker, decision]: [string, any]) => (
               <TableRow key={ticker}>
-                <TableCell className="font-medium">{ticker}</TableCell>
+                <TableCell className="font-medium">
+                  <TickerButton ticker={ticker} />
+                </TableCell>
                 <TableCell>
                   <span className={cn("font-medium", getActionColor(decision.action || ''))}>
                     {decision.action?.toUpperCase() || 'UNKNOWN'}
@@ -86,6 +103,7 @@ function SummarySection({ outputData }: { outputData: any }) {
 
 // Analysis Results Section Component
 function AnalysisResultsSection({ outputData }: { outputData: any }) {
+  const { setSelectedMarketSymbol } = useLayoutContext();
   // Always call hooks at the top of the function
   const [selectedTicker, setSelectedTicker] = useState<string>('');
   
@@ -98,6 +116,12 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
       setSelectedTicker(tickers[0]);
     }
   }, [tickers, selectedTicker]);
+
+  useEffect(() => {
+    if (selectedTicker) {
+      setSelectedMarketSymbol(selectedTicker);
+    }
+  }, [selectedTicker, setSelectedMarketSymbol]);
 
   // Early returns after all hooks are called
   if (!outputData) return null;

@@ -8,6 +8,9 @@ interface LayoutContextType {
   toggleBottomPanel: () => void;
   setBottomPanelTab: (tab: string) => void;
   currentBottomTab: string;
+  selectedMarketSymbol: string | null;
+  setSelectedMarketSymbol: (symbol: string | null) => void;
+  openMarketSymbol: (symbol: string) => void;
 }
 
 const LayoutContext = createContext<LayoutContextType | null>(null);
@@ -25,12 +28,12 @@ interface LayoutProviderProps {
 }
 
 export function LayoutProvider({ children }: LayoutProviderProps) {
-  const [isBottomCollapsed, setIsBottomCollapsed] = useState(() => 
-    SidebarStorageService.loadBottomPanelState(true)
+  const [isBottomCollapsed, setIsBottomCollapsed] = useState(() =>
+    SidebarStorageService.loadBottomPanelState(true),
   );
   const [currentBottomTab, setCurrentBottomTab] = useState('output');
+  const [selectedMarketSymbol, setSelectedMarketSymbol] = useState<string | null>(null);
 
-  // Save bottom panel state when it changes
   useEffect(() => {
     SidebarStorageService.saveBottomPanelState(isBottomCollapsed);
   }, [isBottomCollapsed]);
@@ -51,6 +54,17 @@ export function LayoutProvider({ children }: LayoutProviderProps) {
     setCurrentBottomTab(tab);
   };
 
+  const openMarketSymbol = (symbol: string) => {
+    const normalizedSymbol = symbol.trim().toUpperCase();
+    if (!normalizedSymbol) {
+      return;
+    }
+
+    setSelectedMarketSymbol(normalizedSymbol);
+    setCurrentBottomTab('kline');
+    setIsBottomCollapsed(false);
+  };
+
   const value = {
     isBottomCollapsed,
     expandBottomPanel,
@@ -58,11 +72,10 @@ export function LayoutProvider({ children }: LayoutProviderProps) {
     toggleBottomPanel,
     setBottomPanelTab,
     currentBottomTab,
+    selectedMarketSymbol,
+    setSelectedMarketSymbol,
+    openMarketSymbol,
   };
 
-  return (
-    <LayoutContext.Provider value={value}>
-      {children}
-    </LayoutContext.Provider>
-  );
-} 
+  return <LayoutContext.Provider value={value}>{children}</LayoutContext.Provider>;
+}
