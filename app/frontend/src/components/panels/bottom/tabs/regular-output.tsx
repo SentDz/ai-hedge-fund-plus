@@ -4,7 +4,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLayoutContext } from '@/contexts/layout-context';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
-import { getActionColor, getDisplayName, getSignalColor, getStatusIcon } from './output-tab-utils';
+import {
+  getActionColor,
+  getDisplayName,
+  getSignalColor,
+  getStatusIcon,
+} from './output-tab-utils';
 import { ReasoningContent } from './reasoning-content';
 
 function TickerButton({ ticker }: { ticker: string }) {
@@ -21,12 +26,11 @@ function TickerButton({ ticker }: { ticker: string }) {
   );
 }
 
-// Progress Section Component
 function ProgressSection({ sortedAgents }: { sortedAgents: [string, any][] }) {
   if (sortedAgents.length === 0) return null;
 
   return (
-    <Card className="bg-transparent mb-4">
+    <Card className="mb-4 bg-transparent">
       <CardHeader>
         <CardTitle className="text-lg">执行进度</CardTitle>
       </CardHeader>
@@ -35,19 +39,19 @@ function ProgressSection({ sortedAgents }: { sortedAgents: [string, any][] }) {
           {sortedAgents.map(([agentId, data]) => {
             const { icon: StatusIcon, color } = getStatusIcon(data.status);
             const displayName = getDisplayName(agentId);
-            
+
             return (
               <div key={agentId} className="flex items-center gap-2">
-                <StatusIcon className={cn("h-4 w-4 flex-shrink-0", color)} />
+                <StatusIcon className={cn('h-4 w-4 flex-shrink-0', color)} />
                 <span className="font-medium">{displayName}</span>
                 {data.ticker && (
                   <span>[<TickerButton ticker={data.ticker} />]</span>
                 )}
-                <span className={cn("flex-1", color)}>
+                <span className={cn('flex-1', color)}>
                   {data.message || data.status}
                 </span>
                 {data.timestamp && (
-                  <span className="text-muted-foreground text-xs">
+                  <span className="text-xs text-muted-foreground">
                     {new Date(data.timestamp).toLocaleTimeString()}
                   </span>
                 )}
@@ -60,12 +64,11 @@ function ProgressSection({ sortedAgents }: { sortedAgents: [string, any][] }) {
   );
 }
 
-// Summary Section Component
 function SummarySection({ outputData }: { outputData: any }) {
   if (!outputData) return null;
 
   return (
-    <Card className="bg-transparent mb-4">
+    <Card className="mb-4 bg-transparent">
       <CardHeader>
         <CardTitle className="text-lg">决策摘要</CardTitle>
       </CardHeader>
@@ -86,7 +89,7 @@ function SummarySection({ outputData }: { outputData: any }) {
                   <TickerButton ticker={ticker} />
                 </TableCell>
                 <TableCell>
-                  <span className={cn("font-medium", getActionColor(decision.action || ''))}>
+                  <span className={cn('font-medium', getActionColor(decision.action || ''))}>
                     {decision.action?.toUpperCase() || 'UNKNOWN'}
                   </span>
                 </TableCell>
@@ -101,16 +104,12 @@ function SummarySection({ outputData }: { outputData: any }) {
   );
 }
 
-// Analysis Results Section Component
 function AnalysisResultsSection({ outputData }: { outputData: any }) {
   const { setSelectedMarketSymbol } = useLayoutContext();
-  // Always call hooks at the top of the function
   const [selectedTicker, setSelectedTicker] = useState<string>('');
-  
-  // Calculate tickers (safe to do even if outputData is null)
+
   const tickers = outputData?.decisions ? Object.keys(outputData.decisions) : [];
-  
-  // Set default selected ticker
+
   useEffect(() => {
     if (tickers.length > 0 && !selectedTicker) {
       setSelectedTicker(tickers[0]);
@@ -123,7 +122,6 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
     }
   }, [selectedTicker, setSelectedMarketSymbol]);
 
-  // Early returns after all hooks are called
   if (!outputData) return null;
   if (tickers.length === 0) return null;
 
@@ -134,24 +132,23 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
       </CardHeader>
       <CardContent>
         <Tabs value={selectedTicker} onValueChange={setSelectedTicker} className="w-full">
-          <TabsList className="flex space-x-1 bg-muted p-1 rounded-lg mb-4">
+          <TabsList className="mb-4 flex space-x-1 rounded-lg bg-muted p-1">
             {tickers.map((ticker) => (
-              <TabsTrigger 
-                key={ticker} 
-                value={ticker} 
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-md transition-colors data-[state=active]:active-bg data-[state=active]:text-blue-500 data-[state=active]:shadow-sm text-primary hover:text-primary hover-bg"
+              <TabsTrigger
+                key={ticker}
+                value={ticker}
+                className="flex flex-1 items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:text-primary hover-bg data-[state=active]:active-bg data-[state=active]:text-blue-500 data-[state=active]:shadow-sm"
               >
                 {ticker}
               </TabsTrigger>
             ))}
           </TabsList>
-          
+
           {tickers.map((ticker) => {
             const decision = outputData.decisions![ticker];
-            
+
             return (
               <TabsContent key={ticker} value={ticker} className="space-y-4">
-                {/* Agent Analysis */}
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -161,24 +158,24 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
                       <TableHead>依据</TableHead>
                     </TableRow>
                   </TableHeader>
-                                     <TableBody>
-                     {Object.entries(outputData.analyst_signals || {})
-                       .filter(([agent, signals]: [string, any]) => 
-                         ticker in signals && !agent.includes("risk_management")
-                       )
-                       .sort(([agentA], [agentB]) => agentA.localeCompare(agentB))
-                       .map(([agent, signals]: [string, any]) => {
-                         const signal = signals[ticker];
-                         const signalType = signal.signal?.toUpperCase() || 'UNKNOWN';
-                         const signalColor = getSignalColor(signalType);
-                        
+                  <TableBody>
+                    {Object.entries(outputData.analyst_signals || {})
+                      .filter(([agent, signals]: [string, any]) =>
+                        ticker in signals && !agent.includes('risk_management'),
+                      )
+                      .sort(([agentA], [agentB]) => agentA.localeCompare(agentB))
+                      .map(([agent, signals]: [string, any]) => {
+                        const signal = signals[ticker];
+                        const signalType = signal.signal?.toUpperCase() || 'UNKNOWN';
+                        const signalColor = getSignalColor(signalType);
+
                         return (
                           <TableRow key={agent}>
                             <TableCell className="font-medium">
                               {getDisplayName(agent)}
                             </TableCell>
                             <TableCell>
-                              <span className={cn("font-medium", signalColor)}>
+                              <span className={cn('font-medium', signalColor)}>
                                 {signalType}
                               </span>
                             </TableCell>
@@ -191,8 +188,7 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
                       })}
                   </TableBody>
                 </Table>
-                
-                {/* Trading Decision */}
+
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -204,7 +200,7 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
                     <TableRow>
                       <TableCell className="font-medium">操作</TableCell>
                       <TableCell>
-                        <span className={cn("font-medium", getActionColor(decision.action || ''))}>
+                        <span className={cn('font-medium', getActionColor(decision.action || ''))}>
                           {decision.action?.toUpperCase() || 'UNKNOWN'}
                         </span>
                       </TableCell>
@@ -236,13 +232,12 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
   );
 }
 
-// Main component for regular output
-export function RegularOutput({ 
-  sortedAgents, 
-  outputData 
-}: { 
-  sortedAgents: [string, any][]; 
-  outputData: any; 
+export function RegularOutput({
+  sortedAgents,
+  outputData,
+}: {
+  sortedAgents: [string, any][];
+  outputData: any;
 }) {
   return (
     <>
@@ -251,4 +246,4 @@ export function RegularOutput({
       <AnalysisResultsSection outputData={outputData} />
     </>
   );
-} 
+}

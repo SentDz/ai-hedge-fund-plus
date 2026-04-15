@@ -5,10 +5,10 @@ import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 
 import { Button } from '@/components/ui/button';
 import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
 
 interface JsonOutputDialogProps {
@@ -18,40 +18,41 @@ interface JsonOutputDialogProps {
   connectedAgentIds: Set<string>;
 }
 
-export function JsonOutputDialog({ 
-  isOpen, 
-  onOpenChange, 
+export function JsonOutputDialog({
+  isOpen,
+  onOpenChange,
   outputNodeData,
-  connectedAgentIds
+  connectedAgentIds,
 }: JsonOutputDialogProps) {
   const [copySuccess, setCopySuccess] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   if (!outputNodeData) return null;
 
-  // Convert React Flow node IDs to backend agent keys for filtering
-  const connectedBackendAgentKeys = Array.from(connectedAgentIds).map(nodeId => `${nodeId}_agent`);
-  
-  // Filter the outputNodeData to only include connected agents
+  const connectedBackendAgentKeys = Array.from(connectedAgentIds).map(
+    (nodeId) => `${nodeId}_agent`,
+  );
+
   const filteredOutputData = {
     ...outputNodeData,
     analyst_signals: Object.fromEntries(
-      Object.entries(outputNodeData.analyst_signals || {})
-        .filter(([agentId]) => 
-          agentId === 'risk_management_agent' || connectedBackendAgentKeys.includes(agentId)
-        )
-    )
+      Object.entries(outputNodeData.analyst_signals || {}).filter(
+        ([agentId]) =>
+          agentId === 'risk_management_agent' || connectedBackendAgentKeys.includes(agentId),
+      ),
+    ),
   };
 
   const jsonString = JSON.stringify(filteredOutputData, null, 2);
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(jsonString)
+    navigator.clipboard
+      .writeText(jsonString)
       .then(() => {
         setCopySuccess(true);
         setTimeout(() => setCopySuccess(false), 2000);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error('Failed to copy text: ', err);
       });
   };
@@ -67,7 +68,7 @@ export function JsonOutputDialog({
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      
+
       setDownloadSuccess(true);
       setTimeout(() => setDownloadSuccess(false), 2000);
     } catch (err) {
@@ -77,9 +78,9 @@ export function JsonOutputDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden flex flex-col">
+      <DialogContent className="flex max-h-[90vh] max-w-5xl flex-col overflow-hidden">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center justify-between">
+          <DialogTitle className="flex items-center justify-between text-xl font-bold">
             JSON 输出
             <div className="flex items-center gap-2">
               <Button
@@ -103,8 +104,8 @@ export function JsonOutputDialog({
             </div>
           </DialogTitle>
         </DialogHeader>
-        
-        <div className="flex-1 min-h-0 my-4 overflow-auto rounded-md border border-border bg-muted/30">
+
+        <div className="my-4 min-h-0 flex-1 overflow-auto rounded-md border border-border bg-muted/30">
           <SyntaxHighlighter
             language="json"
             style={vscDarkPlus}
@@ -126,4 +127,4 @@ export function JsonOutputDialog({
       </DialogContent>
     </Dialog>
   );
-} 
+}

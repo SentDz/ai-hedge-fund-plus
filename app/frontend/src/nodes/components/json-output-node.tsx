@@ -18,22 +18,25 @@ export function JsonOutputNode({
   selected,
   id,
   isConnectable,
-}: NodeProps<JsonOutputNode>) {  
+}: NodeProps<JsonOutputNode>) {
   const { currentFlowId } = useFlowContext();
   const { getOutputNodeDataForFlow } = useNodeContext();
-  
-  // Get output node data for the current flow
+
   const flowId = currentFlowId?.toString() || null;
   const outputNodeData = getOutputNodeDataForFlow(flowId);
-  
+
   const [showOutput, setShowOutput] = useState(false);
   const [saveToFile, setSaveToFile] = useState(false);
-  
-  // Use the custom hook for connection logic
-  const { isProcessing, isAnyAgentRunning, isOutputAvailable, isConnected, connectedAgentIds } = useOutputNodeConnection(id);
+
+  const {
+    isProcessing,
+    isAnyAgentRunning,
+    isOutputAvailable,
+    isConnected,
+    connectedAgentIds,
+  } = useOutputNodeConnection(id);
   const status = isProcessing || isAnyAgentRunning ? 'IN_PROGRESS' : 'IDLE';
 
-  // Save to file when output is available and saveToFile is enabled
   useEffect(() => {
     if (saveToFile && isOutputAvailable && outputNodeData) {
       saveJsonFile(outputNodeData);
@@ -42,7 +45,6 @@ export function JsonOutputNode({
 
   const saveJsonFile = async (data: any) => {
     try {
-      // Generate filename with current date and time in user's timezone
       const now = new Date();
       const year = now.getFullYear();
       const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -53,9 +55,8 @@ export function JsonOutputNode({
       const dateTime = `${year}-${month}-${day}_${hours}h${minutes}m${seconds}s`;
       const filename = `run_${dateTime}.json`;
 
-      // Save file via API
       await api.saveJsonFile(filename, data);
-      
+
       console.log(`JSON output saved to outputs/${filename}`);
     } catch (error) {
       console.error('Failed to save JSON output:', error);
@@ -64,7 +65,7 @@ export function JsonOutputNode({
 
   const handleViewOutput = () => {
     setShowOutput(true);
-  }
+  };
 
   return (
     <>
@@ -73,7 +74,7 @@ export function JsonOutputNode({
         selected={selected}
         isConnectable={isConnectable}
         icon={<FileJson className="h-5 w-5" />}
-        name={data.name || "JSON 输出"}
+        name={data.name || 'JSON 输出'}
         description={data.description}
         hasRightHandle={false}
         status={status}
@@ -81,10 +82,10 @@ export function JsonOutputNode({
         <CardContent className="p-0">
           <div className="border-t border-border p-3">
             <div className="flex flex-col gap-2">
-              <div className="text-subtitle text-muted-foreground flex items-center gap-1">
+              <div className="text-subtitle flex items-center gap-1 text-muted-foreground">
                 结果
               </div>
-              
+
               <OutputNodeStatus
                 isProcessing={isProcessing}
                 isAnyAgentRunning={isAnyAgentRunning}
@@ -92,8 +93,8 @@ export function JsonOutputNode({
                 isConnected={isConnected}
                 onViewOutput={handleViewOutput}
               />
-              
-              <div className="flex items-center space-x-2 mt-2">
+
+              <div className="mt-2 flex items-center space-x-2">
                 <Checkbox
                   id="save-to-file"
                   checked={saveToFile}
@@ -101,7 +102,7 @@ export function JsonOutputNode({
                 />
                 <label
                   htmlFor="save-to-file"
-                  className="text-subtitle text-muted-foreground cursor-pointer"
+                  className="text-subtitle cursor-pointer text-muted-foreground"
                 >
                   保存到文件
                 </label>
@@ -111,12 +112,12 @@ export function JsonOutputNode({
         </CardContent>
       </NodeShell>
 
-      <JsonOutputDialog 
-        isOpen={showOutput} 
-        onOpenChange={setShowOutput} 
-        outputNodeData={outputNodeData} 
+      <JsonOutputDialog
+        isOpen={showOutput}
+        onOpenChange={setShowOutput}
+        outputNodeData={outputNodeData}
         connectedAgentIds={connectedAgentIds}
       />
     </>
   );
-} 
+}

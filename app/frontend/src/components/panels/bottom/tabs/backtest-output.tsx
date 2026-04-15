@@ -19,27 +19,29 @@ function TickerButton({ ticker }: { ticker: string }) {
   );
 }
 
-// Component for displaying backtest progress
 function BacktestProgress({ agentData }: { agentData: Record<string, any> }) {
   const backtestAgent = agentData['backtest'];
-  
+
   if (!backtestAgent) return null;
-  
-  // Get the latest backtest result from the backtest results array
+
   const backtestResults = backtestAgent.backtestResults || [];
+
   return (
-    <Card className="bg-transparent mb-4">
+    <Card className="mb-4 bg-transparent">
       <CardHeader>
         <CardTitle className="text-lg">回测进度</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {/* Current Status */}
           <div className="flex items-center gap-2">
             <MoreHorizontal className="h-4 w-4 text-yellow-500" />
             <span className="font-medium">回测执行器</span>
-            <span className="text-yellow-500 flex-1">{backtestAgent.message || backtestAgent.status}</span>
-            <span className="text-xs text-muted-foreground">{backtestResults.length} updates</span>
+            <span className="flex-1 text-yellow-500">
+              {backtestAgent.message || backtestAgent.status}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {backtestResults.length} 条更新
+            </span>
           </div>
         </div>
       </CardContent>
@@ -47,28 +49,22 @@ function BacktestProgress({ agentData }: { agentData: Record<string, any> }) {
   );
 }
 
-// Component for displaying backtest trading table (similar to CLI)
 function BacktestTradingTable({ agentData }: { agentData: Record<string, any> }) {
   const backtestAgent = agentData['backtest'];
 
-  // console.log("backtestAgent", backtestAgent);
-  
   if (!backtestAgent || !backtestAgent.backtestResults) {
     return null;
   }
-    
-  // Get the backtest results directly from the agent data
+
   const backtestResults = backtestAgent.backtestResults || [];
-  
+
   if (backtestResults.length === 0) {
     return null;
   }
-  
-  // Build table rows similar to CLI format
+
   const tableRows: any[] = [];
-  
-  backtestResults.forEach((backtestResult: any) => {    
-    // Add ticker rows for this period
+
+  backtestResults.forEach((backtestResult: any) => {
     if (backtestResult.ticker_details) {
       backtestResult.ticker_details.forEach((ticker: any) => {
         tableRows.push({
@@ -88,8 +84,7 @@ function BacktestTradingTable({ agentData }: { agentData: Record<string, any> })
         });
       });
     }
-    
-    // Add portfolio summary row for this period
+
     tableRows.push({
       type: 'summary',
       date: backtestResult.date,
@@ -100,15 +95,13 @@ function BacktestTradingTable({ agentData }: { agentData: Record<string, any> })
       performance_metrics: backtestResult.performance_metrics,
     });
   });
-    
-  // Sort by date descending (newest first) and show only the last 50 rows to avoid performance issues
+
   const recentRows = tableRows
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 50);
-  
-  
+
   return (
-    <Card className="bg-transparent mb-4">
+    <Card className="mb-4 bg-transparent">
       <CardHeader>
         <CardTitle className="text-lg">交易记录</CardTitle>
       </CardHeader>
@@ -123,7 +116,7 @@ function BacktestTradingTable({ agentData }: { agentData: Record<string, any> })
                 <TableHead>数量</TableHead>
                 <TableHead>价格</TableHead>
                 <TableHead>持仓</TableHead>
-                <TableHead>仓位价值</TableHead>
+                <TableHead>仓位市值</TableHead>
                 <TableHead>看多</TableHead>
                 <TableHead>看空</TableHead>
                 <TableHead>中性</TableHead>
@@ -139,11 +132,11 @@ function BacktestTradingTable({ agentData }: { agentData: Record<string, any> })
                         <TickerButton ticker={row.ticker} />
                       </TableCell>
                       <TableCell>
-                        <span className={cn("font-medium", getActionColor(row.action || ''))}>
+                        <span className={cn('font-medium', getActionColor(row.action || ''))}>
                           {row.action?.toUpperCase() || 'HOLD'}
                         </span>
                       </TableCell>
-                      <TableCell className={cn("font-medium", getActionColor(row.action || ''))}>
+                      <TableCell className={cn('font-medium', getActionColor(row.action || ''))}>
                         {row.quantity?.toLocaleString() || 0}
                       </TableCell>
                       <TableCell>${row.price?.toFixed(2) || '0.00'}</TableCell>
@@ -157,6 +150,8 @@ function BacktestTradingTable({ agentData }: { agentData: Record<string, any> })
                     </TableRow>
                   );
                 }
+
+                return null;
               })}
             </TableBody>
           </Table>
@@ -166,7 +161,6 @@ function BacktestTradingTable({ agentData }: { agentData: Record<string, any> })
   );
 }
 
-// Component for displaying backtest results
 function BacktestResults({ outputData }: { outputData: any }) {
   if (!outputData) {
     return null;
@@ -174,110 +168,134 @@ function BacktestResults({ outputData }: { outputData: any }) {
 
   if (!outputData.performance_metrics) {
     return (
-      <Card className="bg-transparent mb-4">
+      <Card className="mb-4 bg-transparent">
         <CardHeader>
           <CardTitle className="text-lg">回测结果</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-muted-foreground">
+          <div className="py-8 text-center text-muted-foreground">
             回测已完成，绩效指标会显示在这里。
           </div>
         </CardContent>
       </Card>
     );
   }
-  
+
   const { performance_metrics, final_portfolio, total_days } = outputData;
-  
+
   return (
-    <Card className="bg-transparent mb-4">
+    <Card className="mb-4 bg-transparent">
       <CardHeader>
         <CardTitle className="text-lg">回测结果</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-          {/* Performance Metrics */}
+        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-2">
             <h4 className="font-medium">绩效指标</h4>
             <div className="space-y-1 text-sm">
-              {performance_metrics.sharpe_ratio !== null && performance_metrics.sharpe_ratio !== undefined && (
-                <div className="flex justify-between">
-                  <span>夏普比率：</span>
-                  <span className={cn("font-medium", performance_metrics.sharpe_ratio > 1 ? "text-green-500" : "text-red-500")}>
-                    {performance_metrics.sharpe_ratio.toFixed(2)}
-                  </span>
-                </div>
-              )}
-              {performance_metrics.sortino_ratio !== null && performance_metrics.sortino_ratio !== undefined && (
-                <div className="flex justify-between">
-                  <span>索提诺比率：</span>
-                  <span className={cn("font-medium", performance_metrics.sortino_ratio > 1 ? "text-green-500" : "text-red-500")}>
-                    {performance_metrics.sortino_ratio.toFixed(2)}
-                  </span>
-                </div>
-              )}
-              {performance_metrics.max_drawdown !== null && performance_metrics.max_drawdown !== undefined && (
-                <div className="flex justify-between">
-                  <span>最大回撤：</span>
-                  <span className="font-medium text-red-500">
-                    {Math.abs(performance_metrics.max_drawdown).toFixed(2)}%
-                  </span>
-                </div>
-              )}
+              {performance_metrics.sharpe_ratio !== null &&
+                performance_metrics.sharpe_ratio !== undefined && (
+                  <div className="flex justify-between">
+                    <span>夏普比率</span>
+                    <span
+                      className={cn(
+                        'font-medium',
+                        performance_metrics.sharpe_ratio > 1
+                          ? 'text-green-500'
+                          : 'text-red-500',
+                      )}
+                    >
+                      {performance_metrics.sharpe_ratio.toFixed(2)}
+                    </span>
+                  </div>
+                )}
+              {performance_metrics.sortino_ratio !== null &&
+                performance_metrics.sortino_ratio !== undefined && (
+                  <div className="flex justify-between">
+                    <span>索提诺比率</span>
+                    <span
+                      className={cn(
+                        'font-medium',
+                        performance_metrics.sortino_ratio > 1
+                          ? 'text-green-500'
+                          : 'text-red-500',
+                      )}
+                    >
+                      {performance_metrics.sortino_ratio.toFixed(2)}
+                    </span>
+                  </div>
+                )}
+              {performance_metrics.max_drawdown !== null &&
+                performance_metrics.max_drawdown !== undefined && (
+                  <div className="flex justify-between">
+                    <span>最大回撤</span>
+                    <span className="font-medium text-red-500">
+                      {Math.abs(performance_metrics.max_drawdown).toFixed(2)}%
+                    </span>
+                  </div>
+                )}
             </div>
           </div>
-          
-          {/* Portfolio Summary */}
+
           <div className="space-y-2">
             <h4 className="font-medium">组合概况</h4>
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">
-                <span>总天数：</span>
+                <span>总天数</span>
                 <span className="font-medium">{total_days}</span>
               </div>
               <div className="flex justify-between">
-                <span>最终现金：</span>
+                <span>最终现金</span>
                 <span className="font-medium">${final_portfolio.cash.toLocaleString()}</span>
               </div>
               <div className="flex justify-between">
-                <span>已用保证金：</span>
-                <span className="font-medium">${final_portfolio.margin_used.toLocaleString()}</span>
+                <span>已用保证金</span>
+                <span className="font-medium">
+                  ${final_portfolio.margin_used.toLocaleString()}
+                </span>
               </div>
             </div>
           </div>
-          
-          {/* Exposure Metrics */}
+
           <div className="space-y-2">
             <h4 className="font-medium">暴露指标</h4>
             <div className="space-y-1 text-sm">
-              {performance_metrics.gross_exposure !== null && performance_metrics.gross_exposure !== undefined && (
-                <div className="flex justify-between">
-                  <span>总暴露：</span>
-                  <span className="font-medium">${performance_metrics.gross_exposure.toLocaleString()}</span>
-                </div>
-              )}
-              {performance_metrics.net_exposure !== null && performance_metrics.net_exposure !== undefined && (
-                <div className="flex justify-between">
-                  <span>净暴露：</span>
-                  <span className="font-medium">${performance_metrics.net_exposure.toLocaleString()}</span>
-                </div>
-              )}
-              {performance_metrics.long_short_ratio !== null && performance_metrics.long_short_ratio !== undefined && (
-                <div className="flex justify-between">
-                  <span>多空比：</span>
-                  <span className="font-medium">
-                    {performance_metrics.long_short_ratio === Infinity || performance_metrics.long_short_ratio === null ? '∞' : performance_metrics.long_short_ratio.toFixed(2)}
-                  </span>
-                </div>
-              )}
+              {performance_metrics.gross_exposure !== null &&
+                performance_metrics.gross_exposure !== undefined && (
+                  <div className="flex justify-between">
+                    <span>总暴露</span>
+                    <span className="font-medium">
+                      ${performance_metrics.gross_exposure.toLocaleString()}
+                    </span>
+                  </div>
+                )}
+              {performance_metrics.net_exposure !== null &&
+                performance_metrics.net_exposure !== undefined && (
+                  <div className="flex justify-between">
+                    <span>净暴露</span>
+                    <span className="font-medium">
+                      ${performance_metrics.net_exposure.toLocaleString()}
+                    </span>
+                  </div>
+                )}
+              {performance_metrics.long_short_ratio !== null &&
+                performance_metrics.long_short_ratio !== undefined && (
+                  <div className="flex justify-between">
+                    <span>多空比</span>
+                    <span className="font-medium">
+                      {performance_metrics.long_short_ratio === Infinity
+                        ? '--'
+                        : performance_metrics.long_short_ratio.toFixed(2)}
+                    </span>
+                  </div>
+                )}
             </div>
           </div>
         </div>
-        
-        {/* Final Positions */}
+
         {final_portfolio.positions && (
           <div>
-            <h4 className="font-medium mb-2">最终持仓</h4>
+            <h4 className="mb-2 font-medium">最终持仓</h4>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -289,21 +307,31 @@ function BacktestResults({ outputData }: { outputData: any }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {Object.entries(final_portfolio.positions).map(([ticker, position]: [string, any]) => (
-                  <TableRow key={ticker}>
-                    <TableCell className="font-medium">
-                      <TickerButton ticker={ticker} />
-                    </TableCell>
-                    <TableCell className={cn(position.long > 0 ? "text-green-500" : "text-muted-foreground")}>
-                      {position.long}
-                    </TableCell>
-                    <TableCell className={cn(position.short > 0 ? "text-red-500" : "text-muted-foreground")}>
-                      {position.short}
-                    </TableCell>
-                    <TableCell>${position.long_cost_basis.toFixed(2)}</TableCell>
-                    <TableCell>${position.short_cost_basis.toFixed(2)}</TableCell>
-                  </TableRow>
-                ))}
+                {Object.entries(final_portfolio.positions).map(
+                  ([ticker, position]: [string, any]) => (
+                    <TableRow key={ticker}>
+                      <TableCell className="font-medium">
+                        <TickerButton ticker={ticker} />
+                      </TableCell>
+                      <TableCell
+                        className={cn(
+                          position.long > 0 ? 'text-green-500' : 'text-muted-foreground',
+                        )}
+                      >
+                        {position.long}
+                      </TableCell>
+                      <TableCell
+                        className={cn(
+                          position.short > 0 ? 'text-red-500' : 'text-muted-foreground',
+                        )}
+                      >
+                        {position.short}
+                      </TableCell>
+                      <TableCell>${position.long_cost_basis.toFixed(2)}</TableCell>
+                      <TableCell>${position.short_cost_basis.toFixed(2)}</TableCell>
+                    </TableRow>
+                  ),
+                )}
               </TableBody>
             </Table>
           </div>
@@ -313,38 +341,32 @@ function BacktestResults({ outputData }: { outputData: any }) {
   );
 }
 
-// Component for displaying real-time backtest performance
 function BacktestPerformanceMetrics({ agentData }: { agentData: Record<string, any> }) {
   const backtestAgent = agentData['backtest'];
-  
+
   if (!backtestAgent || !backtestAgent.backtestResults) return null;
-  
-  // Get the backtest results directly from the agent data
+
   const backtestResults = backtestAgent.backtestResults || [];
-  
+
   if (backtestResults.length === 0) return null;
-  
+
   const firstPeriod = backtestResults[0];
   const latestPeriod = backtestResults[backtestResults.length - 1];
-  
-  // Calculate performance metrics
   const initialValue = firstPeriod.portfolio_value;
   const currentValue = latestPeriod.portfolio_value;
   const totalReturn = ((currentValue - initialValue) / initialValue) * 100;
-  
-  // Calculate win rate (periods with positive returns)
+
   const periodReturns = backtestResults.slice(1).map((period: any, idx: number) => {
     const prevPeriod = backtestResults[idx];
     return ((period.portfolio_value - prevPeriod.portfolio_value) / prevPeriod.portfolio_value) * 100;
   });
-  
+
   const winningPeriods = periodReturns.filter((ret: number) => ret > 0).length;
   const winRate = periodReturns.length > 0 ? (winningPeriods / periodReturns.length) * 100 : 0;
-  
-  // Calculate max drawdown
+
   let maxDrawdown = 0;
   let peak = initialValue;
-  
+
   backtestResults.forEach((period: any) => {
     if (period.portfolio_value > peak) {
       peak = period.portfolio_value;
@@ -354,18 +376,19 @@ function BacktestPerformanceMetrics({ agentData }: { agentData: Record<string, a
       maxDrawdown = drawdown;
     }
   });
-  
+
   return (
-    <Card className="bg-transparent mb-4">
+    <Card className="mb-4 bg-transparent">
       <CardHeader>
         <CardTitle className="text-lg">实时表现</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <div className="text-center">
             <div className="text-xs text-muted-foreground">总收益</div>
-            <div className={cn("font-sm", totalReturn >= 0 ? "text-green-500" : "text-red-500")}>
-              {totalReturn >= 0 ? '+' : ''}{totalReturn.toFixed(2)}%
+            <div className={cn('font-sm', totalReturn >= 0 ? 'text-green-500' : 'text-red-500')}>
+              {totalReturn >= 0 ? '+' : ''}
+              {totalReturn.toFixed(2)}%
             </div>
           </div>
           <div className="text-center">
@@ -381,9 +404,8 @@ function BacktestPerformanceMetrics({ agentData }: { agentData: Record<string, a
             <div className="font-sm">{backtestResults.length}</div>
           </div>
         </div>
-        
-        {/* Additional metrics */}
-        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+
+        <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
           <div className="text-center">
             <div className="text-xs text-muted-foreground">当前资产</div>
             <div className="font-sm">${currentValue?.toLocaleString()}</div>
@@ -393,15 +415,17 @@ function BacktestPerformanceMetrics({ agentData }: { agentData: Record<string, a
             <div className="font-sm">${initialValue?.toLocaleString()}</div>
           </div>
           <div className="text-center">
-            <div className="text-xs text-muted-foreground">盈亏</div>
-            <div className={cn("font-sm", totalReturn >= 0 ? "text-green-500" : "text-red-500")}>
+            <div className={cn('font-sm', totalReturn >= 0 ? 'text-green-500' : 'text-red-500')}>
               ${(currentValue - initialValue).toLocaleString()}
             </div>
+            <div className="text-xs text-muted-foreground">盈亏</div>
           </div>
           <div className="text-center">
             <div className="text-xs text-muted-foreground">多空比</div>
             <div className="font-sm">
-              {latestPeriod.long_short_ratio === Infinity || latestPeriod.long_short_ratio === null ? '∞' : latestPeriod.long_short_ratio?.toFixed(2)}
+              {latestPeriod.long_short_ratio === Infinity || latestPeriod.long_short_ratio === null
+                ? '--'
+                : latestPeriod.long_short_ratio?.toFixed(2)}
             </div>
           </div>
         </div>
@@ -410,13 +434,12 @@ function BacktestPerformanceMetrics({ agentData }: { agentData: Record<string, a
   );
 }
 
-// Main component for backtest output
-export function BacktestOutput({ 
-  agentData, 
-  outputData 
-}: { 
-  agentData: Record<string, any>; 
-  outputData: any; 
+export function BacktestOutput({
+  agentData,
+  outputData,
+}: {
+  agentData: Record<string, any>;
+  outputData: any;
 }) {
   return (
     <>
@@ -426,7 +449,6 @@ export function BacktestOutput({
         <BacktestPerformanceMetrics agentData={agentData} />
       )}
       <BacktestTradingTable agentData={agentData} />
-
     </>
   );
-} 
+}

@@ -51,7 +51,7 @@ export function BottomPanel({
     >
       {!isDragging && (
         <div
-          className="absolute top-0 left-0 right-0 z-10 h-1 cursor-ns-resize transition-all duration-150 hover-bg"
+          className="absolute left-0 right-0 top-0 z-10 h-1 cursor-ns-resize transition-all duration-150 hover-bg"
           onMouseDown={startResize}
         />
       )}
@@ -65,14 +65,14 @@ export function BottomPanel({
                 className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground data-[state=active]:active-item"
               >
                 <FileText size={14} />
-                杈撳嚭
+                输出
               </TabsTrigger>
               <TabsTrigger
                 value="kline"
                 className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground data-[state=active]:active-item"
               >
                 <CandlestickChart size={14} />
-                K 绾
+                K 线
               </TabsTrigger>
             </TabsList>
 
@@ -81,7 +81,7 @@ export function BottomPanel({
               size="icon"
               onClick={onToggleCollapse}
               className="h-6 w-6 text-primary hover-bg"
-              aria-label="鍏抽棴闈㈡澘"
+              aria-label="收起底部面板"
             >
               <X size={14} />
             </Button>

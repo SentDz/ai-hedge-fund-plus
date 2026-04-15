@@ -23,6 +23,7 @@ import {
 import { Search } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
+import { loadKlineChartData } from './kline-tab-utils';
 
 interface KlineTabProps {
   className?: string;
@@ -117,6 +118,8 @@ export function KlineTab({ className }: KlineTabProps) {
   const [isSearchLoading, setIsSearchLoading] = useState(false);
   const [isChartLoading, setIsChartLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [rangeNotice, setRangeNotice] = useState<string | null>(null);
+  const [displayedRangeLabel, setDisplayedRangeLabel] = useState<string | null>(null);
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<'Candlestick', Time> | null>(null);
@@ -242,6 +245,8 @@ export function KlineTab({ className }: KlineTabProps) {
       setCandles([]);
       setQuote(null);
       setError(null);
+      setRangeNotice(null);
+      setDisplayedRangeLabel(null);
       return;
     }
 
@@ -252,33 +257,56 @@ export function KlineTab({ className }: KlineTabProps) {
       try {
         setIsChartLoading(true);
         setError(null);
+        setQuote(null);
+        setRangeNotice(null);
 
-        const [klineResult, quoteResult] = await Promise.allSettled([
-          api.getKline(selectedMarketSymbol, startDate, endDate),
-          api.getRealtimeQuotes([selectedMarketSymbol]),
-        ]);
+        const result = await loadKlineChartData({
+          symbol: selectedMarketSymbol,
+          startDate,
+          endDate,
+          getKline: api.getKline,
+          getRealtimeQuotes: api.getRealtimeQuotes,
+          onQuote: (nextQuote) => {
+            if (!isCancelled) {
+              setQuote(nextQuote);
+            }
+          },
+          onQuoteError: (quoteError) => {
+            if (!isCancelled) {
+              console.error('Failed to load realtime quote:', quoteError);
+            }
+          },
+        });
 
         if (isCancelled) {
           return;
         }
 
-        if (klineResult.status === 'fulfilled') {
-          setCandles(klineResult.value.candles);
-          if (klineResult.value.candles.length === 0) {
-            setError(`No candles returned for ${selectedMarketSymbol}.`);
-          }
+        setCandles(result.candles);
+        setDisplayedRangeLabel(result.rangeLabel);
+        if (result.usedFallbackRange) {
+          setRangeNotice(`当前区间暂无数据，已自动回退并展示 ${result.rangeLabel} 的最近可用 K 线。`);
         } else {
-          setCandles([]);
-          setError(`Failed to load K-line data for ${selectedMarketSymbol}.`);
-          console.error('Failed to load K-line data:', klineResult.reason);
+          setRangeNotice(null);
+        }
+        if (result.candles.length === 0) {
+          setError(`当前没有可用的 K 线数据。请确认股票代码正确，并尽量使用 6 位 A 股代码，例如 300750 或 600519。`);
+        }
+      } catch (klineError) {
+        if (isCancelled) {
+          return;
         }
 
-        if (quoteResult.status === 'fulfilled') {
-          setQuote(quoteResult.value.quotes[selectedMarketSymbol] ?? null);
-        } else {
-          setQuote(null);
-          console.error('Failed to load realtime quote:', quoteResult.reason);
-        }
+        setCandles([]);
+        setQuote(null);
+        setDisplayedRangeLabel(null);
+        setRangeNotice(null);
+        setError(
+          klineError instanceof Error
+            ? klineError.message
+            : `Failed to load K-line data for ${selectedMarketSymbol}.`,
+        );
+        console.error('Failed to load K-line data:', klineError);
       } finally {
         if (!isCancelled) {
           setIsChartLoading(false);
@@ -393,8 +421,15 @@ export function KlineTab({ className }: KlineTabProps) {
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
             <Card className="min-h-[420px] bg-transparent">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center justify-between">
-                  <span>{selectedMarketSymbol}</span>
+                <CardTitle className="flex items-center justify-between gap-3">
+                  <div className="flex flex-col">
+                    <span>{selectedMarketSymbol}</span>
+                    {displayedRangeLabel && (
+                      <span className="text-xs font-normal text-muted-foreground">
+                        区间：{displayedRangeLabel}
+                      </span>
+                    )}
+                  </div>
                   {isChartLoading && (
                     <span className="text-xs font-normal text-muted-foreground">Refreshing...</span>
                   )}
@@ -471,6 +506,12 @@ export function KlineTab({ className }: KlineTabProps) {
           {error && (
             <Card className="border-red-500/40 bg-transparent">
               <CardContent className="pt-6 text-sm text-red-400">{error}</CardContent>
+            </Card>
+          )}
+
+          {rangeNotice && (
+            <Card className="border-sky-500/40 bg-transparent">
+              <CardContent className="pt-6 text-sm text-sky-400">{rangeNotice}</CardContent>
             </Card>
           )}
         </>

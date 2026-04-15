@@ -18,43 +18,41 @@ export function OutputNodeStatus({
   isAnyAgentRunning,
   isOutputAvailable,
   onViewOutput,
-  processingText = "处理中",
-  completingText = "收尾中",
-  availableText = "查看输出",
-  idleText = "空闲"
+  processingText = '处理中',
+  completingText = '收尾中',
+  availableText = '查看输出',
+  idleText = '空闲',
 }: OutputNodeStatusProps) {
-  // Determine the current state and appropriate styling
-  const isLocallyProcessing = isProcessing; // Connected agents are running
-  const isGloballyProcessing = !isProcessing && isAnyAgentRunning; // Other agents running
+  const isLocallyProcessing = isProcessing;
+  const isGloballyProcessing = !isProcessing && isAnyAgentRunning;
   const hasGradientAnimation = isLocallyProcessing || isGloballyProcessing;
   const isClickable = isOutputAvailable && !isLocallyProcessing && !isGloballyProcessing;
-  
-  // Determine display text based on current state
+
   let displayText: string;
   if (isLocallyProcessing) {
-    displayText = processingText; // "In Progress"
+    displayText = processingText;
   } else if (isGloballyProcessing) {
-    displayText = completingText; // "Completing"
+    displayText = completingText;
   } else if (isOutputAvailable) {
-    displayText = availableText; // "View Output"
+    displayText = availableText;
   } else {
-    displayText = idleText; // "Idle"
+    displayText = idleText;
   }
 
   const status = hasGradientAnimation ? 'IN_PROGRESS' : 'IDLE';
 
   return (
-    <div 
+    <div
       className={cn(
-        "text-foreground text-xs rounded p-2 border border-status transition-colors",
-        hasGradientAnimation ? "gradient-animation" : getStatusColor(status),
-        isClickable && "bg-primary text-primary-foreground cursor-pointer hover:bg-primary/80",
-        !isOutputAvailable && !hasGradientAnimation && "opacity-50"
+        'rounded border border-status p-2 text-xs text-foreground transition-colors',
+        hasGradientAnimation ? 'gradient-animation' : getStatusColor(status),
+        isClickable && 'cursor-pointer bg-primary text-primary-foreground hover:bg-primary/80',
+        !isOutputAvailable && !hasGradientAnimation && 'opacity-50',
       )}
       onClick={isClickable ? onViewOutput : undefined}
     >
       {hasGradientAnimation ? (
-        <div className="flex items-center gap-2 justify-center">
+        <div className="flex items-center justify-center gap-2">
           <span className="capitalize">{displayText}</span>
         </div>
       ) : (
@@ -62,4 +60,4 @@ export function OutputNodeStatus({
       )}
     </div>
   );
-} 
+}

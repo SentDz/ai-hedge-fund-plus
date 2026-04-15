@@ -12,6 +12,32 @@ import {
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
+async function fetchJson<T>(url: string, timeoutMs?: number): Promise<T> {
+  const controller = new AbortController();
+  const timeoutId =
+    timeoutMs !== undefined
+      ? window.setTimeout(() => controller.abort(), timeoutMs)
+      : null;
+
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
+  } catch (error) {
+    if ((error as Error).name === 'AbortError') {
+      throw new Error('Request timed out');
+    }
+    throw error;
+  } finally {
+    if (timeoutId !== null) {
+      window.clearTimeout(timeoutId);
+    }
+  }
+}
+
 export const api = {
   /**
    * Gets the list of available agents from the backend
@@ -51,12 +77,10 @@ export const api = {
 
   searchStocks: async (query: string): Promise<MarketSearchResponse> => {
     const params = new URLSearchParams({ query });
-    const response = await fetch(`${API_BASE_URL}/market/stock-search?${params.toString()}`);
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    return response.json();
+    return fetchJson<MarketSearchResponse>(
+      `${API_BASE_URL}/market/stock-search?${params.toString()}`,
+      4000,
+    );
   },
 
   getKline: async (

@@ -9,3 +9,20 @@
 [2m15:51:53[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/settings/models/custom.tsx, /src/nodes/components/portfolio-manager-node.tsx, /src/nodes/components/agent-node.tsx, /src/components/ui/llm-selector.tsx[22m
 [2m15:54:44[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/nodes/components/portfolio-start-node.tsx, /src/index.css[22m
 [2m15:54:44[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/nodes/components/stock-analyzer-node.tsx, /src/index.css[22m
+[2m16:15:08[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/panels/bottom/tabs/kline-tab.tsx, /src/index.css[22m
+[2m16:15:33[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/panels/bottom/bottom-panel.tsx, /src/index.css[22m
+[2m16:15:46[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/panels/bottom/tabs/output-tab.tsx, /src/index.css[22m
+[2m16:16:31[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/panels/bottom/tabs/regular-output.tsx, /src/index.css[22m
+[2m16:17:56[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/panels/bottom/tabs/backtest-output.tsx, /src/index.css[22m
+[2m16:18:11[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/nodes/components/output-node-status.tsx, /src/index.css[22m
+[2m16:19:39[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/nodes/components/agent-output-dialog.tsx, /src/index.css[22m
+[2m16:20:45[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/nodes/components/json-output-node.tsx, /src/index.css[22m
+[2m16:20:45[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/nodes/components/json-output-dialog.tsx, /src/index.css[22m
+[2m16:21:56[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mdist/index.html[22m
+[2m16:31:53[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msrc/components/panels/bottom/tabs/kline-tab-utils.test.ts[22m
+[2m16:32:32[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/panels/bottom/tabs/kline-tab.tsx, /src/index.css[22m
+[2m16:32:55[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/panels/bottom/tabs/kline-tab.tsx, /src/index.css[22m
+[2m16:33:54[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/components/panels/bottom/tabs/kline-tab.tsx, /src/index.css[22m
+[2m16:33:54[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/index.css, /src/contexts/flow-context.tsx, /src/components/panels/left/flow-item.tsx, /src/nodes/components/portfolio-start-node.tsx, /src/nodes/components/stock-analyzer-node.tsx, /src/nodes/components/investment-report-dialog.tsx, /src/nodes/components/agent-output-dialog.tsx, /src/components/panels/right/right-sidebar.tsx, /src/components/panels/bottom/tabs/kline-tab.tsx, /src/components/settings/models/custom.tsx, /src/nodes/components/portfolio-manager-node.tsx, /src/nodes/components/agent-node.tsx, /src/components/ui/llm-selector.tsx, /src/nodes/components/json-output-node.tsx[22m
+[2m16:33:54[22m [36m[1m[vite][22m[39m [33mhmr invalidate [39m[2m/src/contexts/flow-context.tsx[22m Could not Fast Refresh. Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m16:33:54[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/index.css, /src/components/Layout.tsx, /src/components/tabs/flow-tab-content.tsx, /src/components/panels/left/flow-actions.tsx, /src/components/panels/left/left-sidebar.tsx, /src/components/Flow.tsx, /src/components/panels/right/component-item-group.tsx, /src/components/panels/bottom/tabs/output-tab.tsx, /src/nodes/components/json-output-node.tsx, /src/nodes/components/investment-report-node.tsx, /src/nodes/components/portfolio-manager-node.tsx, /src/nodes/components/agent-node.tsx, /src/nodes/components/portfolio-start-node.tsx, /src/nodes/components/stock-analyzer-node.tsx[22m
