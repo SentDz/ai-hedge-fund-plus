@@ -210,3 +210,8 @@ INFO:     127.0.0.1:58984 - "GET /market/kline?symbol=300750&start_date=2025-10-
 INFO:     127.0.0.1:64621 - "GET /market/kline?symbol=300750&start_date=2025-10-15&end_date=2026-04-15&interval=1d HTTP/1.1" 200 OK
 INFO:     127.0.0.1:64621 - "GET /market/kline?symbol=300750&start_date=2025-10-15&end_date=2026-04-15&interval=1d HTTP/1.1" 200 OK
 INFO:     127.0.0.1:65218 - "GET /market/realtime-quotes?symbols=300750 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51351 - "GET /market/realtime-quotes?symbols=300750 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51598 - "GET /market/realtime-quotes?symbols=300750 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54196 - "GET /market/realtime-quotes?symbols=300750 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52367 - "GET /market/realtime-quotes?symbols=300750 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53367 - "GET /market/realtime-quotes?symbols=300750 HTTP/1.1" 200 OK
