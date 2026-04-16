@@ -35,6 +35,7 @@ ENV/
 .cursorrules
 .cursorignore
 .cursorindexingignore
+.worktrees/
 
 # OS
 .DS_Store
