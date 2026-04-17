@@ -38,7 +38,7 @@ export function AgentNode({
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   
   // Use persistent state hooks
-  const [availableModels, setAvailableModels] = useNodeState<LanguageModel[]>(id, 'availableModels', []);
+  const [availableModels, setAvailableModels] = useState<LanguageModel[]>([]);
   const [selectedModel, setSelectedModel] = useNodeState<LanguageModel | null>(id, 'selectedModel', null);
 
   // Load models on mount
@@ -54,7 +54,7 @@ export function AgentNode({
     };
     
     loadModels();
-  }, [setAvailableModels]);
+  }, [currentFlowId]);
 
   // Update the node context when the model changes
   useEffect(() => {

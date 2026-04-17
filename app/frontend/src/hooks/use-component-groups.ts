@@ -1,4 +1,5 @@
 import { ComponentGroup } from '@/data/sidebar-components';
+import { zhLabel } from '@/utils/chinese-ui';
 import { useEffect, useMemo, useState } from 'react';
 
 export function useComponentGroups(componentGroups: ComponentGroup[]) {
@@ -11,18 +12,27 @@ export function useComponentGroups(componentGroups: ComponentGroup[]) {
   const filteredGroups = useMemo(() => {
     if (!searchQuery) return componentGroups;
 
-    return componentGroups.map(group => {
-      // Filter items within the group
-      const filteredItems = group.items.filter(item => 
-        item.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+    const normalizedQuery = searchQuery.toLowerCase();
 
-      // Return group with filtered items
-      return {
-        ...group,
-        items: filteredItems
-      };
-    }).filter(group => group.items.length > 0); // Only include groups with matching items
+    return componentGroups
+      .map(group => {
+        const groupMatches =
+          group.name.toLowerCase().includes(normalizedQuery) ||
+          zhLabel(group.name).toLowerCase().includes(normalizedQuery);
+
+        // Filter items within the group
+        const filteredItems = group.items.filter(item => 
+          item.name.toLowerCase().includes(normalizedQuery) ||
+          zhLabel(item.name).toLowerCase().includes(normalizedQuery)
+        );
+
+        // Return group with filtered items
+        return {
+          ...group,
+          items: groupMatches ? group.items : filteredItems
+        };
+      })
+      .filter(group => group.items.length > 0); // Only include groups with matching items
   }, [componentGroups, searchQuery]);
 
   // Handle search query changes

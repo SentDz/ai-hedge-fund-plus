@@ -8,6 +8,25 @@ from src.utils.progress import progress
 from src.graph.state import AgentState
 
 
+def build_pydantic_from_response(
+    response_content: any,
+    pydantic_model: type[BaseModel],
+) -> BaseModel | None:
+    """Best-effort conversion from raw model content to the target Pydantic model."""
+    if isinstance(response_content, BaseModel):
+        return response_content
+
+    if isinstance(response_content, dict):
+        return pydantic_model(**response_content)
+
+    if isinstance(response_content, str):
+        parsed_result = extract_json_from_response(response_content)
+        if parsed_result:
+            return pydantic_model(**parsed_result)
+
+    return None
+
+
 def call_llm(
     prompt: any,
     pydantic_model: type[BaseModel],
@@ -66,6 +85,8 @@ def call_llm(
         llm = get_model(model_name, model_provider, api_keys)
         has_json_mode = not (model_info and not model_info.has_json_mode())
 
+    base_llm = llm
+
     # For non-JSON support models, we can use structured output
     if has_json_mode:
         llm = llm.with_structured_output(
@@ -77,15 +98,25 @@ def call_llm(
     for attempt in range(max_retries):
         try:
             # Call the LLM
-            result = llm.invoke(prompt)
-
-            # For non-JSON support models, we need to extract and parse the JSON manually
-            if not has_json_mode:
-                parsed_result = extract_json_from_response(result.content)
-                if parsed_result:
-                    return pydantic_model(**parsed_result)
+            if has_json_mode:
+                try:
+                    result = llm.invoke(prompt)
+                    parsed_model = build_pydantic_from_response(result, pydantic_model)
+                    if parsed_model:
+                        return parsed_model
+                    return result
+                except Exception:
+                    raw_result = base_llm.invoke(prompt)
+                    parsed_model = build_pydantic_from_response(raw_result.content, pydantic_model)
+                    if parsed_model:
+                        return parsed_model
+                    raise
             else:
-                return result
+                result = base_llm.invoke(prompt)
+                parsed_model = build_pydantic_from_response(result.content, pydantic_model)
+                if parsed_model:
+                    return parsed_model
+                raise ValueError("Could not parse JSON response from model output")
 
         except Exception as e:
             if agent_name:
@@ -127,13 +158,21 @@ def create_default_response(model_class: type[BaseModel]) -> BaseModel:
 def extract_json_from_response(content: str) -> dict | None:
     """Extracts JSON from markdown-formatted response."""
     try:
+        stripped = content.strip()
+        if stripped.startswith("{") or stripped.startswith("["):
+            parsed = json.loads(stripped)
+            if isinstance(parsed, dict):
+                return parsed
+
         json_start = content.find("```json")
         if json_start != -1:
             json_text = content[json_start + 7 :]  # Skip past ```json
             json_end = json_text.find("```")
             if json_end != -1:
                 json_text = json_text[:json_end].strip()
-                return json.loads(json_text)
+                parsed = json.loads(json_text)
+                if isinstance(parsed, dict):
+                    return parsed
     except Exception as e:
         print(f"Error extracting JSON from response: {e}")
     return None

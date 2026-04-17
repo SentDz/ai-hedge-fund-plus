@@ -304,7 +304,7 @@ export function KlineTab({ className }: KlineTabProps) {
         setError(
           klineError instanceof Error
             ? klineError.message
-            : `Failed to load K-line data for ${selectedMarketSymbol}.`,
+            : `加载 ${selectedMarketSymbol} 的 K 线数据失败。`,
         );
         console.error('Failed to load K-line data:', klineError);
       } finally {
@@ -378,7 +378,7 @@ export function KlineTab({ className }: KlineTabProps) {
         <div className="relative flex-1">
           <Input
             value={query}
-            placeholder="Search CN symbol or enter ticker"
+            placeholder="搜索股票代码，或直接输入代码"
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
@@ -395,7 +395,7 @@ export function KlineTab({ className }: KlineTabProps) {
           onClick={handleSymbolSubmit}
         >
           <Search className="h-4 w-4" />
-          Load
+          加载
         </Button>
       </div>
 
@@ -412,7 +412,7 @@ export function KlineTab({ className }: KlineTabProps) {
           </Button>
         ))}
         {isSearchLoading && (
-          <span className="self-center text-xs text-muted-foreground">Searching...</span>
+          <span className="self-center text-xs text-muted-foreground">搜索中...</span>
         )}
       </div>
 
@@ -431,7 +431,7 @@ export function KlineTab({ className }: KlineTabProps) {
                     )}
                   </div>
                   {isChartLoading && (
-                    <span className="text-xs font-normal text-muted-foreground">Refreshing...</span>
+                    <span className="text-xs font-normal text-muted-foreground">刷新中...</span>
                   )}
                 </CardTitle>
               </CardHeader>
@@ -443,15 +443,15 @@ export function KlineTab({ className }: KlineTabProps) {
             <div className="grid gap-4">
               <Card className="bg-transparent">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Realtime snapshot</CardTitle>
+                  <CardTitle className="text-base">实时快照</CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <div className="text-xs text-muted-foreground">Last</div>
+                    <div className="text-xs text-muted-foreground">最新价</div>
                     <div className="text-lg font-semibold">{formatPrice(quote?.price)}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Change</div>
+                    <div className="text-xs text-muted-foreground">涨跌</div>
                     <div
                       className={cn(
                         'text-lg font-semibold',
@@ -469,23 +469,23 @@ export function KlineTab({ className }: KlineTabProps) {
                     </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Open</div>
+                    <div className="text-xs text-muted-foreground">开盘</div>
                     <div>{formatPrice(quote?.open)}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Prev close</div>
+                    <div className="text-xs text-muted-foreground">昨收</div>
                     <div>{formatPrice(quote?.previous_close)}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">High</div>
+                    <div className="text-xs text-muted-foreground">最高</div>
                     <div>{formatPrice(quote?.high)}</div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Low</div>
+                    <div className="text-xs text-muted-foreground">最低</div>
                     <div>{formatPrice(quote?.low)}</div>
                   </div>
                   <div className="col-span-2">
-                    <div className="text-xs text-muted-foreground">Volume</div>
+                    <div className="text-xs text-muted-foreground">成交量</div>
                     <div>{formatNumber(quote?.volume)}</div>
                   </div>
                 </CardContent>
@@ -493,11 +493,11 @@ export function KlineTab({ className }: KlineTabProps) {
 
               <Card className="bg-transparent">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Context</CardTitle>
+                  <CardTitle className="text-base">联动说明</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-sm text-muted-foreground">
-                  <p>The active symbol is shared with the output panel.</p>
-                  <p>Clicking a ticker in execution results will open this tab for that symbol.</p>
+                  <p>当前股票代码会与输出面板保持联动。</p>
+                  <p>点击执行结果中的股票代码，会自动切换到这里查看对应 K 线。</p>
                 </CardContent>
               </Card>
             </div>
@@ -518,7 +518,7 @@ export function KlineTab({ className }: KlineTabProps) {
       ) : (
         <Card className="bg-transparent">
           <CardContent className="flex min-h-[240px] items-center justify-center text-sm text-muted-foreground">
-            Search a CN symbol or click any ticker from the output panel to load its K-line chart.
+            搜索股票代码，或点击输出面板中的任意 ticker，在这里查看对应的 K 线图。
           </CardContent>
         </Card>
       )}

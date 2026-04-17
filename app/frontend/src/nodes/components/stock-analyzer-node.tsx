@@ -25,7 +25,7 @@ import { useNodeContext } from '@/contexts/node-context';
 import { getDefaultModel } from '@/data/models';
 import { useFlowConnection } from '@/hooks/use-flow-connection';
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts';
-import { useNodeState } from '@/hooks/use-node-state';
+import { getAllNodeStates, useNodeState } from '@/hooks/use-node-state';
 import { cn, formatKeyboardShortcut } from '@/lib/utils';
 import { type StockAnalyzerNode } from '../types';
 import { buildAgentModelPayloads } from '../utils/agent-models';
@@ -180,7 +180,8 @@ export function StockAnalyzerNode({
     const agentModels = buildAgentModelPayloads(
       agentNodes.map(node => node.id),
       allAgentModels,
-      defaultModel
+      defaultModel,
+      getAllNodeStates()
     );
     
     // Convert tickers to array    

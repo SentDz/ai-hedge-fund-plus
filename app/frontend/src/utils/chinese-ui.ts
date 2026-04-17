@@ -1,4 +1,5 @@
 const labelMap: Record<string, string> = {
+  "Components": "组件库",
   "Start Nodes": "开始节点",
   "Analysts": "分析师",
   "Swarms": "策略模板",
@@ -9,6 +10,25 @@ const labelMap: Record<string, string> = {
   "Data Wizards": "数据分析组合",
   "Market Mavericks": "市场大师组合",
   "Value Investors": "价值投资组合",
+  "Aswath Damodaran": "阿斯沃斯·达摩达兰",
+  "Ben Graham": "本·格雷厄姆",
+  "Bill Ackman": "比尔·阿克曼",
+  "Cathie Wood": "凯茜·伍德",
+  "Charlie Munger": "查理·芒格",
+  "Michael Burry": "迈克尔·伯里",
+  "Mohnish Pabrai": "莫尼什·帕伯莱",
+  "Nassim Taleb": "纳西姆·塔勒布",
+  "Peter Lynch": "彼得·林奇",
+  "Phil Fisher": "菲利普·费雪",
+  "Rakesh Jhunjhunwala": "拉凯什·琼琼瓦拉",
+  "Stanley Druckenmiller": "斯坦利·德鲁肯米勒",
+  "Warren Buffett": "沃伦·巴菲特",
+  "Technical Analyst": "技术分析师",
+  "Fundamentals Analyst": "基本面分析师",
+  "Growth Analyst": "成长分析师",
+  "News Sentiment Analyst": "新闻情绪分析师",
+  "Sentiment Analyst": "市场情绪分析师",
+  "Valuation Analyst": "估值分析师",
 };
 
 export function zhLabel(label: string): string {

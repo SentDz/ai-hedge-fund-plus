@@ -1,5 +1,6 @@
 import { AppNode } from "@/nodes/types";
 import { Agent, getAgents } from "./agents";
+import { zhLabel } from "@/utils/chinese-ui";
 
 // Map of sidebar item names to node creation functions
 export interface NodeTypeDefinition {
@@ -97,7 +98,7 @@ const getNodeTypeDefinitions = async (): Promise<Record<string, NodeTypeDefiniti
         type: "agent-node",
         position,
         data: {
-          name: agent.display_name,
+          name: zhLabel(agent.display_name),
           description: agent.investing_style || "",
           status: "空闲",
         },

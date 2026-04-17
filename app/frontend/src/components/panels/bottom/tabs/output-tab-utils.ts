@@ -1,4 +1,6 @@
 import { CheckCircle, Clock, MoreHorizontal, XCircle } from 'lucide-react';
+import { extractBaseAgentKey } from '@/data/node-mappings';
+import { zhLabel } from '@/utils/chinese-ui';
 
 // Helper function to detect if content is JSON
 export function isJsonString(str: string): boolean {
@@ -12,21 +14,26 @@ export function isJsonString(str: string): boolean {
 
 // Helper function to get display name for agent
 export function getDisplayName(agentName: string): string {
-  // Remove _agent suffix first
-  let name = agentName.replace("_agent", "");
-  
-  // Remove ID suffix (everything after the last underscore if it looks like an ID)
-  const lastUnderscoreIndex = name.lastIndexOf("_");
-  if (lastUnderscoreIndex !== -1) {
-    const potentialId = name.substring(lastUnderscoreIndex + 1);
-    // If the part after the last underscore looks like an ID (alphanumeric, 5+ chars), remove it
-    if (/^[a-zA-Z0-9]{5,}$/.test(potentialId)) {
-      name = name.substring(0, lastUnderscoreIndex);
-    }
-  }
-  
+  const name = extractBaseAgentKey(agentName.replace("_agent", ""));
+
   // Replace remaining underscores with spaces and title case
-  return name.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase());
+  const englishName = name.replace(/_/g, " ").replace(/\b\w/g, l => l.toUpperCase());
+  return zhLabel(englishName);
+}
+
+export function getStatusLabel(status: string): string {
+  switch (status.toUpperCase()) {
+    case 'IN_PROGRESS':
+      return '进行中';
+    case 'COMPLETE':
+      return '已完成';
+    case 'ERROR':
+      return '错误';
+    case 'IDLE':
+      return '空闲';
+    default:
+      return status;
+  }
 }
 
 // Helper function to get status icon and color
@@ -57,6 +64,19 @@ export function getSignalColor(signal: string): string {
   }
 }
 
+export function getSignalLabel(signal: string): string {
+  switch (signal.toUpperCase()) {
+    case 'BULLISH':
+      return '看多';
+    case 'BEARISH':
+      return '看空';
+    case 'NEUTRAL':
+      return '中性';
+    default:
+      return '未知';
+  }
+}
+
 // Helper function to get action color
 export function getActionColor(action: string): string {
   switch (action.toUpperCase()) {
@@ -70,6 +90,23 @@ export function getActionColor(action: string): string {
       return 'text-primary';
     default:
       return 'text-muted-foreground';
+  }
+}
+
+export function getActionLabel(action: string): string {
+  switch (action.toUpperCase()) {
+    case 'BUY':
+      return '买入';
+    case 'SELL':
+      return '卖出';
+    case 'HOLD':
+      return '持有';
+    case 'SHORT':
+      return '做空';
+    case 'COVER':
+      return '回补';
+    default:
+      return '未知';
   }
 }
 

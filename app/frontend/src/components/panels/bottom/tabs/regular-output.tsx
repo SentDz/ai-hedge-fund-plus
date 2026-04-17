@@ -6,9 +6,12 @@ import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 import {
   getActionColor,
+  getActionLabel,
   getDisplayName,
   getSignalColor,
+  getSignalLabel,
   getStatusIcon,
+  getStatusLabel,
 } from './output-tab-utils';
 import { ReasoningContent } from './reasoning-content';
 
@@ -48,7 +51,7 @@ function ProgressSection({ sortedAgents }: { sortedAgents: [string, any][] }) {
                   <span>[<TickerButton ticker={data.ticker} />]</span>
                 )}
                 <span className={cn('flex-1', color)}>
-                  {data.message || data.status}
+                  {data.message === 'Done' ? '已完成' : data.message || getStatusLabel(data.status)}
                 </span>
                 {data.timestamp && (
                   <span className="text-xs text-muted-foreground">
@@ -90,7 +93,7 @@ function SummarySection({ outputData }: { outputData: any }) {
                 </TableCell>
                 <TableCell>
                   <span className={cn('font-medium', getActionColor(decision.action || ''))}>
-                    {decision.action?.toUpperCase() || 'UNKNOWN'}
+                    {getActionLabel(decision.action || 'UNKNOWN')}
                   </span>
                 </TableCell>
                 <TableCell>{decision.quantity || 0}</TableCell>
@@ -172,11 +175,11 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
                         return (
                           <TableRow key={agent}>
                             <TableCell className="font-medium">
-                              {getDisplayName(agent)}
+                                {getDisplayName(agent)}
                             </TableCell>
                             <TableCell>
                               <span className={cn('font-medium', signalColor)}>
-                                {signalType}
+                                {getSignalLabel(signalType)}
                               </span>
                             </TableCell>
                             <TableCell>{signal.confidence || 0}%</TableCell>
@@ -201,7 +204,7 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
                       <TableCell className="font-medium">操作</TableCell>
                       <TableCell>
                         <span className={cn('font-medium', getActionColor(decision.action || ''))}>
-                          {decision.action?.toUpperCase() || 'UNKNOWN'}
+                          {getActionLabel(decision.action || 'UNKNOWN')}
                         </span>
                       </TableCell>
                     </TableRow>
