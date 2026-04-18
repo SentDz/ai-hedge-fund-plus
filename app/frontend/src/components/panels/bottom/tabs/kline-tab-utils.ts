@@ -6,7 +6,6 @@ import type {
 } from '@/services/types';
 
 const CN_SYMBOL_PATTERN = /^(?:\d{6}(?:\.(?:SH|SZ|BJ|SS))?)$/i;
-const MAX_FALLBACK_YEARS = 3;
 
 type GetKline = (
   symbol: string,
@@ -32,18 +31,8 @@ interface LoadKlineChartDataResult {
   candles: KlineCandle[];
   quote: RealtimeQuoteItem | null;
   rangeLabel: string;
-  usedFallbackRange: boolean;
-}
-
-function formatDate(date: Date) {
-  return date.toISOString().slice(0, 10);
-}
-
-function shiftDateByYears(dateString: string, years: number) {
-  const [year, month, day] = dateString.split('-').map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  date.setUTCFullYear(date.getUTCFullYear() - years);
-  return formatDate(date);
+  source: string | null;
+  interval: string;
 }
 
 function createRangeLabel(startDate: string, endDate: string) {
@@ -59,42 +48,6 @@ function validateCnSymbol(symbol: string) {
   throw new Error('A股代码需为6位数字，例如 300750 或 600519。');
 }
 
-async function findFirstAvailableCandleRange({
-  symbol,
-  startDate,
-  endDate,
-  interval,
-  getKline,
-}: {
-  symbol: string;
-  startDate: string;
-  endDate: string;
-  interval: string;
-  getKline: GetKline;
-}) {
-  for (let yearsBack = 0; yearsBack <= MAX_FALLBACK_YEARS; yearsBack += 1) {
-    const rangeStartDate =
-      yearsBack === 0 ? startDate : shiftDateByYears(startDate, yearsBack);
-    const rangeEndDate =
-      yearsBack === 0 ? endDate : shiftDateByYears(endDate, yearsBack);
-
-    const response = await getKline(symbol, rangeStartDate, rangeEndDate, interval);
-    if (response.candles.length > 0 || yearsBack === MAX_FALLBACK_YEARS) {
-      return {
-        candles: response.candles,
-        rangeLabel: createRangeLabel(rangeStartDate, rangeEndDate),
-        usedFallbackRange: yearsBack > 0 && response.candles.length > 0,
-      };
-    }
-  }
-
-  return {
-    candles: [],
-    rangeLabel: createRangeLabel(startDate, endDate),
-    usedFallbackRange: false,
-  };
-}
-
 export async function loadKlineChartData({
   symbol,
   startDate,
@@ -106,13 +59,7 @@ export async function loadKlineChartData({
   onQuoteError,
 }: LoadKlineChartDataOptions): Promise<LoadKlineChartDataResult> {
   const normalizedSymbol = validateCnSymbol(symbol);
-  const klineResult = await findFirstAvailableCandleRange({
-    symbol: normalizedSymbol,
-    startDate,
-    endDate,
-    interval,
-    getKline,
-  });
+  const response = await getKline(normalizedSymbol, startDate, endDate, interval);
 
   void Promise.resolve()
     .then(() => getRealtimeQuotes([normalizedSymbol]))
@@ -125,9 +72,10 @@ export async function loadKlineChartData({
     });
 
   return {
-    candles: klineResult.candles,
+    candles: response.candles,
     quote: null,
-    rangeLabel: klineResult.rangeLabel,
-    usedFallbackRange: klineResult.usedFallbackRange,
+    rangeLabel: createRangeLabel(startDate, endDate),
+    source: response.source ?? null,
+    interval: response.interval,
   };
 }

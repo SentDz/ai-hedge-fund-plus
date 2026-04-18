@@ -95,6 +95,8 @@ export interface KlineCandle {
 export interface KlineResponse {
   symbol: string;
   interval: string;
+  adjust?: string | null;
+  source?: string | null;
   candles: KlineCandle[];
 }
 

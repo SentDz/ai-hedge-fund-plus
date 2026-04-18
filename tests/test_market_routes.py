@@ -9,6 +9,9 @@ def test_market_kline_returns_candles(monkeypatch):
         "app.backend.routes.market.get_kline_payload",
         lambda *_args, **_kwargs: {
             "symbol": "600519.SH",
+            "interval": "1d",
+            "adjust": "qfq",
+            "source": "cn_baostock",
             "candles": [
                 {
                     "time": "2024-01-02",
@@ -29,6 +32,8 @@ def test_market_kline_returns_candles(monkeypatch):
 
     assert response.status_code == 200
     assert response.json()["candles"][0]["close"] == 11
+    assert response.json()["source"] == "cn_baostock"
+    assert response.json()["adjust"] == "qfq"
 
 
 def test_market_stock_search_returns_matches(monkeypatch):
@@ -105,4 +110,21 @@ def test_market_kline_returns_502_when_provider_errors(monkeypatch):
     )
 
     assert response.status_code == 502
-    assert "K-line" in response.json()["detail"]
+    assert "provider unavailable" in response.json()["detail"]
+
+
+def test_market_kline_returns_502_when_no_approved_source_is_available(monkeypatch):
+    monkeypatch.setattr(
+        "app.backend.routes.market.get_kline_payload",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            ValueError("K-line source 'cn_akshare' is not approved for K-line rendering")
+        ),
+    )
+
+    response = TestClient(app, raise_server_exceptions=False).get(
+        "/market/kline",
+        params={"symbol": "600519.SH", "start_date": "2024-01-01", "end_date": "2024-01-31"},
+    )
+
+    assert response.status_code == 502
+    assert "not approved" in response.json()["detail"]

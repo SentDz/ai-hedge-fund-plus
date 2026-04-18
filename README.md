@@ -156,6 +156,16 @@ The web app also includes a market workspace:
 - `GET /market/realtime-quotes?symbols=600519.SH,000001.SZ` returns realtime quote snapshots.
 - The bottom panel includes a K-line tab with symbol search, range switching, realtime quote cards, and output-panel ticker linking.
 
+### K-line source policy
+
+- Approved production source: `Tushare Pro`
+- Disallowed production render sources: `AkShare`, `BaoStock`
+- Daily A-share K-line: `daily` for raw bars, `pro_bar` for adjusted bars
+- Weekly and monthly adjusted K-line: `stk_week_month_adj`
+- Historical minute K-line: `stk_mins`
+- Current-day realtime minute K-line: `rt_min_daily`
+- If `TUSHARE_TOKEN` is missing or the approved source fails, `/market/kline` returns an error instead of silently falling back to scraped providers
+
 ## How to Contribute
 
 1. Fork the repository

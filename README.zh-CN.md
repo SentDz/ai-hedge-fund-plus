@@ -1,19 +1,19 @@
 # AI Hedge Fund 中文说明
 
-这是一个用于教学和研究的多智能体 AI 投研项目。它通过多个投资风格不同的分析师 Agent、风险管理 Agent 和组合管理 Agent，生成股票分析结果、交易建议与回测结果。
+这是一个用于教学和研究的多智能体 AI 投研项目。系统通过多个分析师 Agent、风控 Agent 和组合管理 Agent 协同生成股票分析、交易建议和回测结果。
 
 注意：
 
-- 本项目仅用于学习和研究
+- 仅用于学习和研究
 - 不会真实下单
 - 不构成任何投资建议
 
 ## 项目结构
 
-- `src/`：Python 核心引擎，负责 Agent 编排、金融数据读取、LLM 调用、风险控制和回测
-- `app/backend/`：FastAPI 后端，提供 Web API、流式执行、流程持久化和 API Key 管理
-- `app/frontend/`：React Flow 前端，可视化搭建分析流程并查看执行结果
-- `tests/`：缓存、限流、回测模块等测试
+- `src/`：Python 核心引擎，负责 Agent 编排、金融数据读取、LLM 调用、风控和回测
+- `app/backend/`：FastAPI 后端，提供 Web API、流式执行和持久化能力
+- `app/frontend/`：React 前端，用于可视化搭建分析流程和查看执行结果
+- `tests/`：后端与前端测试
 
 ## 安装
 
@@ -30,11 +30,12 @@ cd ai-hedge-fund
 cp .env.example .env
 ```
 
-3. 在 `.env` 中配置至少一组 LLM Key 和金融数据 Key，例如：
+3. 在 `.env` 中至少配置一组 LLM Key 和需要的数据源 Key，例如：
 
 ```bash
 OPENAI_API_KEY=your-openai-api-key
 FINANCIAL_DATASETS_API_KEY=your-financial-datasets-api-key
+TUSHARE_TOKEN=your-tushare-token
 ```
 
 4. 安装依赖
@@ -65,43 +66,31 @@ poetry run python src/backtester.py --ticker AAPL,MSFT,NVDA
 ./run.sh
 ```
 
-启动后默认访问：
+默认地址：
 
-- 前端：http://localhost:5173
-- 后端：http://localhost:8000
-- API 文档：http://localhost:8000/docs
-
-更详细的 Web 使用说明请看 [app/README.zh-CN.md](./app/README.zh-CN.md)。
-
-## 主要能力
-
-- 多分析师 Agent 协同分析股票
-- 支持不同 LLM 提供商与 Ollama 本地模型
-- 支持可视化拖拽编排分析流程
-- 支持组合输入、股票输入、单次分析与回测
-- 支持保存流程、保存运行结果和导出 JSON
+- 前端：`http://localhost:5173`
+- 后端：`http://localhost:8000`
+- API 文档：`http://localhost:8000/docs`
 
 ## 中国市场数据支持
 
-这个分支补充了一套面向 A 股的市场数据层，并把它接入到了 Web 应用和回测链路中。
+这个分支补充了一套面向 A 股的市场数据层，并把它接入到了 Web 应用和部分回测链路中。
 
-- 自动归一化中国股票代码，例如 `600519`、`600519.SH`、`600519.SS` 都会落到统一符号。
-- 市场数据 facade 会把 A 股代码路由到中国市场 provider 链，非 A 股代码继续走原有数据路径。
-- 新的数据采集器支持按 symbol + 日期区间缓存 bundle，并提供简单的交易日辅助能力，供 benchmark 和回测复用。
-- 根目录 Poetry 依赖新增了 `akshare` 与 `baostock`，用于 A 股市场接入。
+- 自动归一化中国股票代码，例如 `600519`、`600519.SH`、`600519.SS`
+- `GET /market/stock-search?query=600519` 用于搜索 A 股证券
+- `GET /market/kline?symbol=600519.SH&start_date=2024-01-01&end_date=2024-03-31` 返回 K 线数据
+- `GET /market/realtime-quotes?symbols=600519.SH,000001.SZ` 返回实时快照
 
-Web 应用现在也带有独立的行情工作区：
+## K-line 数据源策略
 
-- `GET /market/stock-search?query=600519` 用于搜索 A 股证券。
-- `GET /market/kline?symbol=600519.SH&start_date=2024-01-01&end_date=2024-03-31` 返回 K 线蜡烛图数据。
-- `GET /market/realtime-quotes?symbols=600519.SH,000001.SZ` 返回实时行情快照。
-- 底部面板新增 K 线 tab，支持搜索、周期切换、实时行情卡片，以及从输出面板点击 ticker 直接联动到行情视图。
-
-## 架构说明
-
-如果你想先理解代码结构，再继续开发，建议阅读：
-
-- [docs/architecture.md](./docs/architecture.md)
+- 生产主源只允许 `Tushare Pro`
+- 禁止 `AkShare`、`BaoStock` 直接作为生产 K 线渲染源
+- 日线原始行情使用 `daily`
+- 日线复权行情使用 `pro_bar`
+- 周线和月线复权使用 `stk_week_month_adj`
+- 历史分钟线使用 `stk_mins`
+- 当日实时分钟线使用 `rt_min_daily`
+- 当 `TUSHARE_TOKEN` 缺失或主源失败时，`/market/kline` 会直接返回错误，不会静默切换到抓取源
 
 ## 免责声明
 

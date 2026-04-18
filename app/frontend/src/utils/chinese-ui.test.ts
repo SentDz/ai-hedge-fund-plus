@@ -13,6 +13,12 @@ describe('zhLabel', () => {
     expect(zhLabel('Technical Analyst')).toBe('技术分析师');
   });
 
+  it('localizes output panel role names', () => {
+    expect(zhLabel('Portfolio Manager')).toBe('组合经理');
+    expect(zhLabel('Risk Management')).toBe('风险管理');
+    expect(zhLabel('Output')).toBe('输出');
+  });
+
   it('falls back to the original label when no translation exists', () => {
     expect(zhLabel('Untranslated Label')).toBe('Untranslated Label');
   });

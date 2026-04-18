@@ -38,6 +38,18 @@ async function fetchJson<T>(url: string, timeoutMs?: number): Promise<T> {
   }
 }
 
+async function parseErrorDetail(response: Response): Promise<string> {
+  try {
+    const payload = await response.json();
+    if (payload && typeof payload.detail === 'string' && payload.detail.trim()) {
+      return payload.detail;
+    }
+  } catch {
+    // Ignore JSON parsing failures and fall back to HTTP status.
+  }
+  return `HTTP error! status: ${response.status}`;
+}
+
 export const api = {
   /**
    * Gets the list of available agents from the backend
@@ -97,7 +109,7 @@ export const api = {
     });
     const response = await fetch(`${API_BASE_URL}/market/kline?${params.toString()}`);
     if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+      throw new Error(await parseErrorDetail(response));
     }
 
     return response.json();

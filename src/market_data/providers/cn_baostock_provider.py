@@ -48,7 +48,16 @@ class CNBaoStockProvider(BaseMarketDataProvider):
             with contextlib.redirect_stdout(StringIO()):
                 bs.logout()
 
-    def get_prices(self, symbol: str, start_date: str, end_date: str) -> list[Price]:
+    def get_prices(
+        self,
+        symbol: str,
+        start_date: str,
+        end_date: str,
+        interval: str = "1d",
+        adjust: str | None = None,
+    ) -> list[Price]:
+        if interval != "1d":
+            raise ValueError(f"CNBaoStockProvider does not support interval {interval!r}")
         with self._session() as session:
             result = session.query_history_k_data_plus(
                 self._normalize_code(symbol),
@@ -56,7 +65,7 @@ class CNBaoStockProvider(BaseMarketDataProvider):
                 start_date=start_date,
                 end_date=end_date,
                 frequency="d",
-                adjustflag="2",
+                adjustflag="2" if adjust == "qfq" else "1" if adjust == "hfq" else "3",
             )
             if getattr(result, "error_code", "1") != "0":
                 return []

@@ -1,6 +1,6 @@
 import { Copy } from 'lucide-react';
 import { useState } from 'react';
-import { isJsonString } from './output-tab-utils';
+import { isJsonString, localizeReasoningText } from './output-tab-utils';
 
 // Component to render reasoning content with JSON formatting and copy button
 export function ReasoningContent({ content }: { content: any }) {
@@ -8,7 +8,7 @@ export function ReasoningContent({ content }: { content: any }) {
   
   if (!content) return null;
   
-  const contentString = typeof content === 'string' ? content : JSON.stringify(content, null, 2);
+  const contentString = typeof content === 'string' ? localizeReasoningText(content) : JSON.stringify(content, null, 2);
   const isJson = isJsonString(contentString);
   
   const copyToClipboard = () => {

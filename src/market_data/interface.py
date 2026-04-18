@@ -31,8 +31,32 @@ def get_provider_for_category(symbol: str, category: str):
     return None
 
 
+def _get_empty_result_for_category(category: str):
+    return [] if category != "realtime_quotes" else {}
+
+
 def _call_first_available(symbol: str, category: str, method_name: str, *args, **kwargs):
-    for provider_name in get_provider_chain(symbol, category):
+    result, _source = _call_first_available_with_source(
+        symbol,
+        category,
+        method_name,
+        *args,
+        **kwargs,
+    )
+    return result
+
+
+def _call_first_available_with_source(
+    symbol: str,
+    category: str,
+    method_name: str,
+    *args,
+    provider_names: list[str] | None = None,
+    strict_source: bool = False,
+    **kwargs,
+):
+    chosen_provider_names = provider_names or get_provider_chain(symbol, category)
+    for provider_name in chosen_provider_names:
         provider = get_provider(provider_name)
         if provider is None:
             continue
@@ -47,15 +71,55 @@ def _call_first_available(symbol: str, category: str, method_name: str, *args, *
                 symbol,
                 exc,
             )
+            if strict_source:
+                raise RuntimeError(
+                    f"Approved K-line source {provider_name!r} failed: {exc}"
+                ) from exc
             continue
-        if result:
-            return result
-    return [] if category != "realtime_quotes" else {}
+        if result or strict_source:
+            return result, provider_name
+    return _get_empty_result_for_category(category), None
 
 
-def get_prices_for_symbol(symbol: str, start_date: str, end_date: str):
+def get_prices_for_symbol(
+    symbol: str,
+    start_date: str,
+    end_date: str,
+    interval: str = "1d",
+    adjust: str | None = None,
+):
+    prices, _source = get_prices_for_symbol_with_source(
+        symbol,
+        start_date,
+        end_date,
+        interval=interval,
+        adjust=adjust,
+    )
+    return prices
+
+
+def get_prices_for_symbol_with_source(
+    symbol: str,
+    start_date: str,
+    end_date: str,
+    interval: str = "1d",
+    adjust: str | None = None,
+    provider_names: list[str] | None = None,
+    strict_source: bool = False,
+):
     normalized = normalize_symbol(symbol)
-    return _call_first_available(normalized, "prices", "get_prices", normalized, start_date, end_date)
+    return _call_first_available_with_source(
+        normalized,
+        "prices",
+        "get_prices",
+        normalized,
+        start_date,
+        end_date,
+        interval=interval,
+        adjust=adjust,
+        provider_names=provider_names,
+        strict_source=strict_source,
+    )
 
 
 def get_financial_metrics_for_symbol(symbol: str, end_date: str, period: str = "ttm", limit: int = 10):

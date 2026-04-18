@@ -382,6 +382,7 @@ def generate_damodaran_output(
                   ◦ Connect that story to key numerical drivers: revenue growth, margins, reinvestment, risk
                   ◦ Conclude with value: your FCFF DCF estimate, margin of safety, and relative valuation sanity checks
                   ◦ Highlight major uncertainties and how they affect value
+                  - Write the reasoning entirely in Simplified Chinese (简体中文)
                 Return ONLY the JSON specified below.""",
             ),
             (
@@ -390,6 +391,8 @@ def generate_damodaran_output(
 
                 Analysis data:
                 {analysis_data}
+
+                Please write the "reasoning" field entirely in Simplified Chinese (简体中文).
 
                 Respond EXACTLY in this JSON schema:
                 {{
@@ -407,7 +410,7 @@ def generate_damodaran_output(
         return AswathDamodaranSignal(
             signal="neutral",
             confidence=0.0,
-            reasoning="Parsing error; defaulting to neutral",
+            reasoning="解析失败；默认返回中性结论",
         )
 
     return call_llm(

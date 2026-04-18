@@ -38,6 +38,7 @@ langchain-gigachat = "^0.3.12"
 langchain-xai = "^0.2.5"
 akshare = "^1.16.80"
 baostock = "^0.8.9"
+tushare = "^1.4.24"
 stockstats = "^0.6.5"
 
 [tool.poetry.group.dev.dependencies]

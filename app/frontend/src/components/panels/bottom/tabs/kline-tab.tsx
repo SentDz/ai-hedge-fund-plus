@@ -23,6 +23,7 @@ import {
 import { Search } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
+import { getDateWindow } from './kline-date-utils';
 import { loadKlineChartData } from './kline-tab-utils';
 
 interface KlineTabProps {
@@ -32,33 +33,6 @@ interface KlineTabProps {
 type RangeOption = '1M' | '3M' | '6M' | '1Y';
 
 const RANGE_OPTIONS: RangeOption[] = ['1M', '3M', '6M', '1Y'];
-
-function getDateWindow(range: RangeOption) {
-  const endDate = new Date();
-  const startDate = new Date(endDate);
-
-  switch (range) {
-    case '1M':
-      startDate.setMonth(startDate.getMonth() - 1);
-      break;
-    case '3M':
-      startDate.setMonth(startDate.getMonth() - 3);
-      break;
-    case '6M':
-      startDate.setMonth(startDate.getMonth() - 6);
-      break;
-    case '1Y':
-      startDate.setFullYear(startDate.getFullYear() - 1);
-      break;
-  }
-
-  const formatDate = (value: Date) => value.toISOString().slice(0, 10);
-
-  return {
-    startDate: formatDate(startDate),
-    endDate: formatDate(endDate),
-  };
-}
 
 function formatPrice(value?: number | null) {
   if (value === null || value === undefined || Number.isNaN(value)) {
@@ -118,8 +92,8 @@ export function KlineTab({ className }: KlineTabProps) {
   const [isSearchLoading, setIsSearchLoading] = useState(false);
   const [isChartLoading, setIsChartLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [rangeNotice, setRangeNotice] = useState<string | null>(null);
   const [displayedRangeLabel, setDisplayedRangeLabel] = useState<string | null>(null);
+  const [klineSource, setKlineSource] = useState<string | null>(null);
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<'Candlestick', Time> | null>(null);
@@ -245,8 +219,8 @@ export function KlineTab({ className }: KlineTabProps) {
       setCandles([]);
       setQuote(null);
       setError(null);
-      setRangeNotice(null);
       setDisplayedRangeLabel(null);
+      setKlineSource(null);
       return;
     }
 
@@ -258,7 +232,7 @@ export function KlineTab({ className }: KlineTabProps) {
         setIsChartLoading(true);
         setError(null);
         setQuote(null);
-        setRangeNotice(null);
+        setKlineSource(null);
 
         const result = await loadKlineChartData({
           symbol: selectedMarketSymbol,
@@ -284,11 +258,8 @@ export function KlineTab({ className }: KlineTabProps) {
 
         setCandles(result.candles);
         setDisplayedRangeLabel(result.rangeLabel);
-        if (result.usedFallbackRange) {
-          setRangeNotice(`当前区间暂无数据，已自动回退并展示 ${result.rangeLabel} 的最近可用 K 线。`);
-        } else {
-          setRangeNotice(null);
-        }
+        setKlineSource(result.source);
+
         if (result.candles.length === 0) {
           setError(`当前没有可用的 K 线数据。请确认股票代码正确，并尽量使用 6 位 A 股代码，例如 300750 或 600519。`);
         }
@@ -300,7 +271,7 @@ export function KlineTab({ className }: KlineTabProps) {
         setCandles([]);
         setQuote(null);
         setDisplayedRangeLabel(null);
-        setRangeNotice(null);
+        setKlineSource(null);
         setError(
           klineError instanceof Error
             ? klineError.message
@@ -429,6 +400,11 @@ export function KlineTab({ className }: KlineTabProps) {
                         区间：{displayedRangeLabel}
                       </span>
                     )}
+                    {klineSource && (
+                      <span className="text-xs font-normal text-muted-foreground">
+                        来源：{klineSource}
+                      </span>
+                    )}
                   </div>
                   {isChartLoading && (
                     <span className="text-xs font-normal text-muted-foreground">刷新中...</span>
@@ -506,12 +482,6 @@ export function KlineTab({ className }: KlineTabProps) {
           {error && (
             <Card className="border-red-500/40 bg-transparent">
               <CardContent className="pt-6 text-sm text-red-400">{error}</CardContent>
-            </Card>
-          )}
-
-          {rangeNotice && (
-            <Card className="border-sky-500/40 bg-transparent">
-              <CardContent className="pt-6 text-sm text-sky-400">{rangeNotice}</CardContent>
             </Card>
           )}
         </>

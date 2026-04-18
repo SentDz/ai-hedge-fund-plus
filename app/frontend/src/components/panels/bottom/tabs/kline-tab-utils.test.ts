@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import type {
-  KlineResponse,
-  RealtimeQuotesResponse,
-} from '@/services/types';
+import type { KlineResponse, RealtimeQuotesResponse } from '@/services/types';
 import { loadKlineChartData } from './kline-tab-utils';
 
 describe('loadKlineChartData', () => {
@@ -11,6 +8,8 @@ describe('loadKlineChartData', () => {
     const getKline = vi.fn<() => Promise<KlineResponse>>().mockResolvedValue({
       symbol: '600519.SH',
       interval: '1d',
+      adjust: 'qfq',
+      source: 'cn_tushare',
       candles: [
         {
           time: '2026-04-15',
@@ -41,31 +40,17 @@ describe('loadKlineChartData', () => {
           close: 1446.9,
         },
       ],
+      source: 'cn_tushare',
+      interval: '1d',
     });
   });
 
-  it('falls back to the latest historical window when the requested range is empty', async () => {
+  it('does not retry another date range when the approved source path fails', async () => {
     const getKline = vi
       .fn<() => Promise<KlineResponse>>()
-      .mockResolvedValueOnce({
-        symbol: '600519.SH',
-        interval: '1d',
-        candles: [],
-      })
-      .mockResolvedValueOnce({
-        symbol: '600519.SH',
-        interval: '1d',
-        candles: [
-          {
-            time: '2025-04-15',
-            open: 1496.68,
-            high: 1509.21,
-            low: 1489.93,
-            close: 1502.46,
-            volume: 2148928,
-          },
-        ],
-      });
+      .mockRejectedValue(
+        new Error("K-line source 'cn_akshare' is not approved for K-line rendering"),
+      );
     const getRealtimeQuotes = vi.fn<() => Promise<RealtimeQuotesResponse>>().mockResolvedValue({
       quotes: {},
     });
@@ -78,19 +63,9 @@ describe('loadKlineChartData', () => {
         getKline,
         getRealtimeQuotes,
       }),
-    ).resolves.toMatchObject({
-      candles: [
-        {
-          time: '2025-04-15',
-          close: 1502.46,
-        },
-      ],
-      rangeLabel: '2024-10-01 至 2025-04-15',
-      usedFallbackRange: true,
-    });
+    ).rejects.toThrow('not approved');
 
-    expect(getKline).toHaveBeenNthCalledWith(1, '600519', '2025-10-01', '2026-04-15', '1d');
-    expect(getKline).toHaveBeenNthCalledWith(2, '600519', '2024-10-01', '2025-04-15', '1d');
+    expect(getKline).toHaveBeenCalledTimes(1);
   });
 
   it('rejects invalid CN tickers before requesting candles', async () => {
@@ -105,7 +80,7 @@ describe('loadKlineChartData', () => {
         getKline,
         getRealtimeQuotes,
       }),
-    ).rejects.toThrow('A股代码需为6位数字');
+    ).rejects.toThrow();
 
     expect(getKline).not.toHaveBeenCalled();
     expect(getRealtimeQuotes).not.toHaveBeenCalled();

@@ -196,7 +196,7 @@ def generate_trading_decision(
         # If only 'hold' key exists, there is no trade possible
         if set(aa.keys()) == {"hold"}:
             prefilled_decisions[t] = PortfolioDecision(
-                action="hold", quantity=0, confidence=100.0, reasoning="No valid trade available"
+                action="hold", quantity=0, confidence=100.0, reasoning="当前没有有效的交易机会"
             )
         else:
             tickers_for_llm.append(t)
@@ -216,12 +216,15 @@ def generate_trading_decision(
                 "You are a portfolio manager.\n"
                 "Inputs per ticker: analyst signals and allowed actions with max qty (already validated).\n"
                 "Pick one allowed action per ticker and a quantity ≤ the max. "
-                "Keep reasoning very concise (max 100 chars). No cash or margin math. Return JSON only."
+                "Keep reasoning very concise (max 100 chars). "
+                "Write the reasoning entirely in Simplified Chinese (简体中文). "
+                "No cash or margin math. Return JSON only."
             ),
             (
                 "human",
                 "Signals:\n{signals}\n\n"
                 "Allowed:\n{allowed}\n\n"
+                'Please write every "reasoning" field entirely in Simplified Chinese (简体中文).\n\n'
                 "Format:\n"
                 "{{\n"
                 '  "decisions": {{\n'
@@ -244,7 +247,7 @@ def generate_trading_decision(
         decisions = dict(prefilled_decisions)
         for t in tickers_for_llm:
             decisions[t] = PortfolioDecision(
-                action="hold", quantity=0, confidence=0.0, reasoning="Default decision: hold"
+                action="hold", quantity=0, confidence=0.0, reasoning="默认决策：持有"
             )
         return PortfolioManagerOutput(decisions=decisions)
 

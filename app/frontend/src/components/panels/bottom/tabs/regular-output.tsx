@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLayoutContext } from '@/contexts/layout-context';
 import { cn } from '@/lib/utils';
-import { useEffect, useState } from 'react';
+
 import {
   getActionColor,
   getActionLabel,
@@ -12,6 +14,7 @@ import {
   getSignalLabel,
   getStatusIcon,
   getStatusLabel,
+  localizeRuntimeMessage,
 } from './output-tab-utils';
 import { ReasoningContent } from './reasoning-content';
 
@@ -42,17 +45,16 @@ function ProgressSection({ sortedAgents }: { sortedAgents: [string, any][] }) {
           {sortedAgents.map(([agentId, data]) => {
             const { icon: StatusIcon, color } = getStatusIcon(data.status);
             const displayName = getDisplayName(agentId);
+            const message = data.message
+              ? localizeRuntimeMessage(data.message)
+              : getStatusLabel(data.status);
 
             return (
               <div key={agentId} className="flex items-center gap-2">
                 <StatusIcon className={cn('h-4 w-4 flex-shrink-0', color)} />
                 <span className="font-medium">{displayName}</span>
-                {data.ticker && (
-                  <span>[<TickerButton ticker={data.ticker} />]</span>
-                )}
-                <span className={cn('flex-1', color)}>
-                  {data.message === 'Done' ? '已完成' : data.message || getStatusLabel(data.status)}
-                </span>
+                {data.ticker && <span>[<TickerButton ticker={data.ticker} />]</span>}
+                <span className={cn('flex-1', color)}>{message}</span>
                 {data.timestamp && (
                   <span className="text-xs text-muted-foreground">
                     {new Date(data.timestamp).toLocaleTimeString()}
@@ -163,9 +165,9 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
                   </TableHeader>
                   <TableBody>
                     {Object.entries(outputData.analyst_signals || {})
-                      .filter(([agent, signals]: [string, any]) =>
-                        ticker in signals && !agent.includes('risk_management'),
-                      )
+                      .filter(([agent, signals]: [string, any]) => (
+                        ticker in signals && !agent.includes('risk_management')
+                      ))
                       .sort(([agentA], [agentB]) => agentA.localeCompare(agentB))
                       .map(([agent, signals]: [string, any]) => {
                         const signal = signals[ticker];
@@ -174,9 +176,7 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
 
                         return (
                           <TableRow key={agent}>
-                            <TableCell className="font-medium">
-                                {getDisplayName(agent)}
-                            </TableCell>
+                            <TableCell className="font-medium">{getDisplayName(agent)}</TableCell>
                             <TableCell>
                               <span className={cn('font-medium', signalColor)}>
                                 {getSignalLabel(signalType)}

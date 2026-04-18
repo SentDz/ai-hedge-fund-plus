@@ -47,7 +47,16 @@ class FinancialDatasetsProvider(BaseMarketDataProvider):
         api_key = os.environ.get("FINANCIAL_DATASETS_API_KEY")
         return {"X-API-KEY": api_key} if api_key else {}
 
-    def get_prices(self, symbol: str, start_date: str, end_date: str) -> list[Price]:
+    def get_prices(
+        self,
+        symbol: str,
+        start_date: str,
+        end_date: str,
+        interval: str = "1d",
+        adjust: str | None = None,
+    ) -> list[Price]:
+        if interval != "1d":
+            raise ValueError(f"FinancialDatasetsProvider does not support interval {interval!r}")
         cache_key = f"{symbol}_{start_date}_{end_date}"
         if cached_data := cache.get_prices(cache_key):
             return [Price(**price) for price in cached_data]

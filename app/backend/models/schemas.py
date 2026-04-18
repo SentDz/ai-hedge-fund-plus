@@ -70,6 +70,8 @@ class KlineCandle(BaseModel):
 class KlineResponse(BaseModel):
     symbol: str
     interval: str = "1d"
+    adjust: Optional[str] = None
+    source: Optional[str] = None
     candles: List[KlineCandle]
 
 

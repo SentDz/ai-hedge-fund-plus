@@ -6,19 +6,14 @@ from fastapi import APIRouter, HTTPException
 from fastapi.concurrency import run_in_threadpool
 
 from app.backend.models.schemas import (
-    KlineCandle,
     KlineResponse,
     MarketSearchItem,
     MarketSearchResponse,
     RealtimeQuoteItem,
     RealtimeQuotesResponse,
 )
-from src.market_data.interface import (
-    get_prices_for_symbol,
-    get_realtime_quotes,
-    search_securities,
-)
-from src.market_data.symbols import normalize_symbol
+from src.market_data.interface import get_realtime_quotes, search_securities
+from src.market_data.kline_service import build_kline_payload
 
 router = APIRouter(prefix="/market")
 logger = logging.getLogger(__name__)
@@ -26,7 +21,8 @@ logger = logging.getLogger(__name__)
 
 def _raise_market_provider_error(operation: str, exc: Exception) -> None:
     logger.exception("Market provider failed during %s", operation, exc_info=exc)
-    raise HTTPException(status_code=502, detail=f"{operation} provider unavailable") from exc
+    detail = str(exc) if operation == "K-line data" and str(exc) else f"{operation} provider unavailable"
+    raise HTTPException(status_code=502, detail=detail) from exc
 
 
 def get_stock_search_payload(query: str) -> dict:
@@ -35,19 +31,8 @@ def get_stock_search_payload(query: str) -> dict:
 
 
 def get_kline_payload(symbol: str, start_date: str, end_date: str, interval: str = "1d") -> dict:
-    prices = get_prices_for_symbol(symbol, start_date, end_date)
-    candles = [
-        KlineCandle(
-            time=price.time,
-            open=price.open,
-            high=price.high,
-            low=price.low,
-            close=price.close,
-            volume=price.volume,
-        ).model_dump()
-        for price in prices
-    ]
-    return {"symbol": normalize_symbol(symbol), "interval": interval, "candles": candles}
+    adjust = None if interval.endswith("m") else "qfq"
+    return build_kline_payload(symbol, start_date, end_date, interval=interval, adjust=adjust)
 
 
 def get_realtime_quotes_payload(symbols: list[str]) -> dict:

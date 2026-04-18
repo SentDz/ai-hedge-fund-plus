@@ -10,7 +10,14 @@ class BaseMarketDataProvider(ABC):
     def name(self) -> str:
         raise NotImplementedError
 
-    def get_prices(self, symbol: str, start_date: str, end_date: str):
+    def get_prices(
+        self,
+        symbol: str,
+        start_date: str,
+        end_date: str,
+        interval: str = "1d",
+        adjust: str | None = None,
+    ):
         return []
 
     def get_financial_metrics(self, symbol: str, end_date: str, period: str = "ttm", limit: int = 10):

@@ -38,3 +38,99 @@ INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad G
 INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
 INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
 INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'tests\market_data\test_interface.py', 'tests\test_market_routes.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [20428]
+WARNING:  WatchFiles detected changes in 'app\backend\routes\market.py', 'src\market_data\interface.py', 'app\backend\models\schemas.py'. Reloading...
+INFO:     Started server process [8480]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [8480]
+INFO:     Started server process [12148]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'tests\market_data\test_kline_source_policy.py', 'tests\market_data\test_reconciliation.py', 'tests\market_data\test_kline_service.py', 'tests\market_data\test_cn_tushare_provider.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [12148]
+WARNING:  WatchFiles detected changes in 'tests\test_market_routes.py'. Reloading...
+INFO:     Started server process [15016]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [15016]
+INFO:     Started server process [8144]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'src\market_data\kline_source_policy.py', 'src\market_data\reconciliation.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [8144]
+WARNING:  WatchFiles detected changes in 'src\market_data\kline_service.py', 'app\backend\routes\market.py', 'src\market_data\providers\registry.py', 'src\market_data\providers\cn_tushare_provider.py', 'src\market_data\providers\financial_datasets_provider.py', 'src\market_data\interface.py', 'app\backend\models\schemas.py', 'src\market_data\providers\base.py', 'src\market_data\providers\cn_akshare_provider.py', 'src\market_data\config.py', 'src\market_data\providers\cn_baostock_provider.py'. Reloading...
+INFO:     Started server process [8152]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [8152]
+INFO:     Started server process [18872]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'tests\market_data\test_interface.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [18872]
+WARNING:  WatchFiles detected changes in 'tests\test_market_routes.py'. Reloading...
+INFO:     Started server process [8200]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [8200]
+INFO:     Started server process [3876]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.

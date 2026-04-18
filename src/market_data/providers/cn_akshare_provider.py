@@ -68,13 +68,22 @@ class CNAkshareProvider(BaseMarketDataProvider):
         frame = frame.dropna(subset=required_columns).sort_values("time").reset_index(drop=True)
         return frame
 
-    def get_prices(self, symbol: str, start_date: str, end_date: str) -> list[Price]:
+    def get_prices(
+        self,
+        symbol: str,
+        start_date: str,
+        end_date: str,
+        interval: str = "1d",
+        adjust: str | None = None,
+    ) -> list[Price]:
+        if interval != "1d":
+            raise ValueError(f"CNAkshareProvider does not support interval {interval!r}")
         dataframe = ak.stock_zh_a_hist(
             symbol=self._normalize_code(symbol),
             period="daily",
             start_date=start_date.replace("-", ""),
             end_date=end_date.replace("-", ""),
-            adjust="qfq",
+            adjust=adjust or "",
         )
         frame = self._normalize_hist_frame(dataframe)
         return [
