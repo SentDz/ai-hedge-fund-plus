@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 
-APPROVED_KLINE_SOURCES = {"cn_tushare"}
+APPROVED_KLINE_SOURCES = {"cn_akshare"}
 
 
 def get_kline_source_mode() -> str:
