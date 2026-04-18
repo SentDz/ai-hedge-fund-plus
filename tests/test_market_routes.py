@@ -31,7 +31,9 @@ def test_market_kline_returns_akshare_source(monkeypatch):
     )
 
     assert response.status_code == 200
+    assert response.json()["candles"][0]["close"] == 11
     assert response.json()["source"] == "cn_akshare"
+    assert response.json()["adjust"] == "qfq"
 
 
 def test_market_stock_search_returns_matches(monkeypatch):
@@ -115,7 +117,7 @@ def test_market_kline_returns_502_when_no_approved_source_is_available(monkeypat
     monkeypatch.setattr(
         "app.backend.routes.market.get_kline_payload",
         lambda *_args, **_kwargs: (_ for _ in ()).throw(
-            ValueError("K-line source 'cn_akshare' is not approved for K-line rendering")
+            ValueError("K-line source 'cn_baostock' is not approved for K-line rendering")
         ),
     )
 
