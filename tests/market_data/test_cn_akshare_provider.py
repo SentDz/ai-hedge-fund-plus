@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from src.market_data.providers.cn_akshare_provider import CNAkshareProvider
 
@@ -18,3 +19,86 @@ def test_akshare_prices_map_dataframe_to_price_models(monkeypatch):
     assert prices[0].close == 11
     assert prices[0].volume == 100
     assert prices[0].time == "2024-01-02"
+
+
+def test_akshare_weekly_prices_use_hist_endpoint(monkeypatch):
+    captured = {}
+
+    def _stub_hist(**kwargs):
+        captured.update(kwargs)
+        return pd.DataFrame(
+            [
+                {
+                    "\u65e5\u671f": "2024-01-05",
+                    "\u5f00\u76d8": 10,
+                    "\u6536\u76d8": 11,
+                    "\u6700\u9ad8": 12,
+                    "\u6700\u4f4e": 9,
+                    "\u6210\u4ea4\u91cf": 100,
+                }
+            ]
+        )
+
+    monkeypatch.setattr("src.market_data.providers.cn_akshare_provider.ak.stock_zh_a_hist", _stub_hist)
+
+    prices = CNAkshareProvider().get_prices(
+        "600519.SH",
+        "2024-01-01",
+        "2024-01-31",
+        interval="1w",
+        adjust="qfq",
+    )
+
+    assert captured == {
+        "symbol": "600519",
+        "period": "weekly",
+        "start_date": "20240101",
+        "end_date": "20240131",
+        "adjust": "qfq",
+    }
+    assert prices[0].time == "2024-01-05"
+    assert prices[0].close == 11.0
+
+
+def test_akshare_minute_prices_use_hist_min_endpoint(monkeypatch):
+    captured = {}
+
+    def _stub_hist_min(**kwargs):
+        captured.update(kwargs)
+        return pd.DataFrame(
+            [
+                {
+                    "\u65f6\u95f4": "2024-01-03 09:35:00",
+                    "\u5f00\u76d8": 10,
+                    "\u6536\u76d8": 11,
+                    "\u6700\u9ad8": 12,
+                    "\u6700\u4f4e": 9,
+                    "\u6210\u4ea4\u91cf": 100,
+                }
+            ]
+        )
+
+    monkeypatch.setattr("src.market_data.providers.cn_akshare_provider.ak.stock_zh_a_hist_min_em", _stub_hist_min)
+
+    prices = CNAkshareProvider().get_prices(
+        "600519.SH",
+        "2024-01-03",
+        "2024-01-03",
+        interval="5m",
+        adjust=None,
+    )
+
+    assert captured == {
+        "symbol": "600519",
+        "start_date": "2024-01-03 00:00:00",
+        "end_date": "2024-01-03 23:59:59",
+        "period": "5",
+        "adjust": "",
+    }
+    assert prices[0].time == "2024-01-03 09:35:00"
+    assert prices[0].volume == 100
+
+
+def test_akshare_provider_rejects_unknown_interval():
+    with pytest.raises(ValueError, match="Unsupported interval"):
+        CNAkshareProvider().get_prices("600519.SH", "2024-01-01", "2024-01-31", interval="2h")
