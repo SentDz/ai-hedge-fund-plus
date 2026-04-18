@@ -35,7 +35,6 @@ cp .env.example .env
 ```bash
 OPENAI_API_KEY=your-openai-api-key
 FINANCIAL_DATASETS_API_KEY=your-financial-datasets-api-key
-TUSHARE_TOKEN=your-tushare-token
 ```
 
 4. 安装依赖
@@ -74,23 +73,10 @@ poetry run python src/backtester.py --ticker AAPL,MSFT,NVDA
 
 ## 中国市场数据支持
 
-这个分支补充了一套面向 A 股的市场数据层，并把它接入到了 Web 应用和部分回测链路中。
-
-- 自动归一化中国股票代码，例如 `600519`、`600519.SH`、`600519.SS`
-- `GET /market/stock-search?query=600519` 用于搜索 A 股证券
-- `GET /market/kline?symbol=600519.SH&start_date=2024-01-01&end_date=2024-03-31` 返回 K 线数据
-- `GET /market/realtime-quotes?symbols=600519.SH,000001.SZ` 返回实时快照
-
-## K-line 数据源策略
-
-- 生产主源只允许 `Tushare Pro`
-- 禁止 `AkShare`、`BaoStock` 直接作为生产 K 线渲染源
-- 日线原始行情使用 `daily`
-- 日线复权行情使用 `pro_bar`
-- 周线和月线复权使用 `stk_week_month_adj`
-- 历史分钟线使用 `stk_mins`
-- 当日实时分钟线使用 `rt_min_daily`
-- 当 `TUSHARE_TOKEN` 缺失或主源失败时，`/market/kline` 会直接返回错误，不会静默切换到抓取源
+- A 股 K 线默认使用 `AkShare`，用户无需额外注册第三方源
+- 日线、周线、月线使用 `stock_zh_a_hist`
+- 分钟线（`1m`、`5m`、`15m`、`30m`、`60m`）使用 `stock_zh_a_hist_min_em`
+- `/market/kline` 仍然只接受批准的数据源，不会静默切换到未批准来源
 
 ## 免责声明
 

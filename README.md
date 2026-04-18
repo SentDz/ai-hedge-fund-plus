@@ -145,9 +145,8 @@ Please see detailed instructions on how to install and run the web application [
 This fork includes an A-share focused market data layer for the web application and backtesting workflows.
 
 - CN tickers are normalized automatically, so inputs such as `600519`, `600519.SH`, and `600519.SS` resolve to the same symbol.
-- The market data facade can route CN symbols through dedicated providers while leaving non-CN symbols on the legacy path.
-- CN market data collection now supports cached bundles, provider chaining, and a lightweight trading-day helper for benchmark and backtest flows.
-- Poetry dependencies now include `akshare` and `baostock` for CN market integrations.
+- The market data facade routes CN K-line data through `AkShare` and leaves non-CN symbols on the existing default path.
+- Poetry dependencies include `akshare` and `baostock` for CN market integrations.
 
 The web app also includes a market workspace:
 
@@ -158,13 +157,11 @@ The web app also includes a market workspace:
 
 ### K-line source policy
 
-- Approved production source: `Tushare Pro`
-- Disallowed production render sources: `AkShare`, `BaoStock`
-- Daily A-share K-line: `daily` for raw bars, `pro_bar` for adjusted bars
-- Weekly and monthly adjusted K-line: `stk_week_month_adj`
-- Historical minute K-line: `stk_mins`
-- Current-day realtime minute K-line: `rt_min_daily`
-- If `TUSHARE_TOKEN` is missing or the approved source fails, `/market/kline` returns an error instead of silently falling back to scraped providers
+- Approved production source: `AkShare`
+- Daily / weekly / monthly A-share K-line: `stock_zh_a_hist`
+- Minute K-line (`1m`, `5m`, `15m`, `30m`, `60m`): `stock_zh_a_hist_min_em`
+- `/market/kline` does not require any extra provider token
+- `/market/kline` still rejects unapproved providers instead of silently switching sources
 
 ## How to Contribute
 
