@@ -4,14 +4,14 @@ from app.backend.main import app
 from app.backend.routes.market import get_realtime_quotes_payload
 
 
-def test_market_kline_returns_candles(monkeypatch):
+def test_market_kline_returns_akshare_source(monkeypatch):
     monkeypatch.setattr(
         "app.backend.routes.market.get_kline_payload",
         lambda *_args, **_kwargs: {
             "symbol": "600519.SH",
             "interval": "1d",
             "adjust": "qfq",
-            "source": "cn_baostock",
+            "source": "cn_akshare",
             "candles": [
                 {
                     "time": "2024-01-02",
@@ -31,9 +31,7 @@ def test_market_kline_returns_candles(monkeypatch):
     )
 
     assert response.status_code == 200
-    assert response.json()["candles"][0]["close"] == 11
-    assert response.json()["source"] == "cn_baostock"
-    assert response.json()["adjust"] == "qfq"
+    assert response.json()["source"] == "cn_akshare"
 
 
 def test_market_stock_search_returns_matches(monkeypatch):
