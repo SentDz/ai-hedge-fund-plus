@@ -1,9 +1,9 @@
 DEFAULT_VENDOR_ORDER = {
     "cn": {
         "prices": ["cn_akshare", "cn_baostock", "financial_datasets"],
-        "financial_metrics": ["cn_akshare", "financial_datasets"],
-        "news": ["cn_akshare", "financial_datasets"],
-        "insider_trades": ["cn_akshare", "financial_datasets"],
+        "financial_metrics": ["cn_akshare"],
+        "news": ["cn_akshare"],
+        "insider_trades": ["cn_akshare"],
         "realtime_quotes": ["cn_akshare"],
         "search": ["cn_akshare"],
     },

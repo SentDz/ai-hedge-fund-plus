@@ -124,3 +124,99 @@ export interface RealtimeQuoteItem {
 export interface RealtimeQuotesResponse {
   quotes: Record<string, RealtimeQuoteItem>;
 }
+
+export interface FinancialMetricItem {
+  ticker: string;
+  report_period: string;
+  period: string;
+  currency: string;
+  market_cap?: number | null;
+  enterprise_value?: number | null;
+  price_to_earnings_ratio?: number | null;
+  price_to_book_ratio?: number | null;
+  price_to_sales_ratio?: number | null;
+  enterprise_value_to_ebitda_ratio?: number | null;
+  enterprise_value_to_revenue_ratio?: number | null;
+  free_cash_flow_yield?: number | null;
+  peg_ratio?: number | null;
+  gross_margin?: number | null;
+  operating_margin?: number | null;
+  net_margin?: number | null;
+  return_on_equity?: number | null;
+  return_on_assets?: number | null;
+  return_on_invested_capital?: number | null;
+  asset_turnover?: number | null;
+  inventory_turnover?: number | null;
+  receivables_turnover?: number | null;
+  days_sales_outstanding?: number | null;
+  operating_cycle?: number | null;
+  working_capital_turnover?: number | null;
+  current_ratio?: number | null;
+  quick_ratio?: number | null;
+  cash_ratio?: number | null;
+  operating_cash_flow_ratio?: number | null;
+  debt_to_equity?: number | null;
+  debt_to_assets?: number | null;
+  interest_coverage?: number | null;
+  revenue_growth?: number | null;
+  earnings_growth?: number | null;
+  book_value_growth?: number | null;
+  earnings_per_share_growth?: number | null;
+  free_cash_flow_growth?: number | null;
+  operating_income_growth?: number | null;
+  ebitda_growth?: number | null;
+  payout_ratio?: number | null;
+  earnings_per_share?: number | null;
+  book_value_per_share?: number | null;
+  free_cash_flow_per_share?: number | null;
+}
+
+export interface FinancialMetricsResponse {
+  symbol: string;
+  end_date: string;
+  period: string;
+  limit: number;
+  items: FinancialMetricItem[];
+}
+
+export interface CompanyNewsItem {
+  ticker: string;
+  title: string;
+  author?: string | null;
+  source: string;
+  date: string;
+  url: string;
+  sentiment?: string | null;
+}
+
+export interface CompanyNewsResponse {
+  symbol: string;
+  start_date?: string | null;
+  end_date: string;
+  limit: number;
+  items: CompanyNewsItem[];
+}
+
+export interface InsiderTradeItem {
+  ticker: string;
+  issuer?: string | null;
+  name?: string | null;
+  title?: string | null;
+  is_board_director?: boolean | null;
+  transaction_date?: string | null;
+  transaction_shares?: number | null;
+  transaction_price_per_share?: number | null;
+  transaction_value?: number | null;
+  shares_owned_before_transaction?: number | null;
+  shares_owned_after_transaction?: number | null;
+  security_title?: string | null;
+  filing_date: string;
+}
+
+export interface InsiderTradesResponse {
+  symbol: string;
+  start_date?: string | null;
+  end_date: string;
+  limit: number;
+  items: InsiderTradeItem[];
+}

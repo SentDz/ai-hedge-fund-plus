@@ -67,14 +67,6 @@ class KlineCandle(BaseModel):
     volume: float
 
 
-class KlineResponse(BaseModel):
-    symbol: str
-    interval: str = "1d"
-    adjust: Optional[str] = None
-    source: Optional[str] = None
-    candles: List[KlineCandle]
-
-
 class MarketSearchItem(BaseModel):
     symbol: str
     name: str
@@ -96,8 +88,112 @@ class RealtimeQuoteItem(BaseModel):
     source: Optional[str] = None
 
 
+class KlineResponse(BaseModel):
+    symbol: str
+    interval: str = "1d"
+    adjust: Optional[str] = None
+    source: Optional[str] = None
+    candles: List[KlineCandle]
+
+
 class RealtimeQuotesResponse(BaseModel):
     quotes: Dict[str, RealtimeQuoteItem]
+
+
+class MarketFinancialMetricItem(BaseModel):
+    ticker: str
+    report_period: str
+    period: str
+    currency: str
+    market_cap: Optional[float] = None
+    enterprise_value: Optional[float] = None
+    price_to_earnings_ratio: Optional[float] = None
+    price_to_book_ratio: Optional[float] = None
+    price_to_sales_ratio: Optional[float] = None
+    enterprise_value_to_ebitda_ratio: Optional[float] = None
+    enterprise_value_to_revenue_ratio: Optional[float] = None
+    free_cash_flow_yield: Optional[float] = None
+    peg_ratio: Optional[float] = None
+    gross_margin: Optional[float] = None
+    operating_margin: Optional[float] = None
+    net_margin: Optional[float] = None
+    return_on_equity: Optional[float] = None
+    return_on_assets: Optional[float] = None
+    return_on_invested_capital: Optional[float] = None
+    asset_turnover: Optional[float] = None
+    inventory_turnover: Optional[float] = None
+    receivables_turnover: Optional[float] = None
+    days_sales_outstanding: Optional[float] = None
+    operating_cycle: Optional[float] = None
+    working_capital_turnover: Optional[float] = None
+    current_ratio: Optional[float] = None
+    quick_ratio: Optional[float] = None
+    cash_ratio: Optional[float] = None
+    operating_cash_flow_ratio: Optional[float] = None
+    debt_to_equity: Optional[float] = None
+    debt_to_assets: Optional[float] = None
+    interest_coverage: Optional[float] = None
+    revenue_growth: Optional[float] = None
+    earnings_growth: Optional[float] = None
+    book_value_growth: Optional[float] = None
+    earnings_per_share_growth: Optional[float] = None
+    free_cash_flow_growth: Optional[float] = None
+    operating_income_growth: Optional[float] = None
+    ebitda_growth: Optional[float] = None
+    payout_ratio: Optional[float] = None
+    earnings_per_share: Optional[float] = None
+    book_value_per_share: Optional[float] = None
+    free_cash_flow_per_share: Optional[float] = None
+
+
+class MarketFinancialMetricsResponse(BaseModel):
+    symbol: str
+    end_date: str
+    period: str
+    limit: int
+    items: List[MarketFinancialMetricItem]
+
+
+class MarketCompanyNewsItem(BaseModel):
+    ticker: str
+    title: str
+    author: Optional[str] = None
+    source: str
+    date: str
+    url: str
+    sentiment: Optional[str] = None
+
+
+class MarketCompanyNewsResponse(BaseModel):
+    symbol: str
+    start_date: Optional[str] = None
+    end_date: str
+    limit: int
+    items: List[MarketCompanyNewsItem]
+
+
+class MarketInsiderTradeItem(BaseModel):
+    ticker: str
+    issuer: Optional[str] = None
+    name: Optional[str] = None
+    title: Optional[str] = None
+    is_board_director: Optional[bool] = None
+    transaction_date: Optional[str] = None
+    transaction_shares: Optional[float] = None
+    transaction_price_per_share: Optional[float] = None
+    transaction_value: Optional[float] = None
+    shares_owned_before_transaction: Optional[float] = None
+    shares_owned_after_transaction: Optional[float] = None
+    security_title: Optional[str] = None
+    filing_date: str
+
+
+class MarketInsiderTradesResponse(BaseModel):
+    symbol: str
+    start_date: Optional[str] = None
+    end_date: str
+    limit: int
+    items: List[MarketInsiderTradeItem]
 
 
 # Base class for shared fields between HedgeFundRequest and BacktestRequest

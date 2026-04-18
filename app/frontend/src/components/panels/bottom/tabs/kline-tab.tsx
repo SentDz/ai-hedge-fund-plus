@@ -1,21 +1,24 @@
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useLayoutContext } from '@/contexts/layout-context';
 import { cn } from '@/lib/utils';
-import { api } from '@/services/api';
+import { marketDataApi } from '@/services/market-data-api';
 import type {
+  CompanyNewsItem,
   KlineCandle,
   MarketSearchItem,
-  RealtimeQuoteItem,
 } from '@/services/types';
 import {
   CandlestickSeries,
   ColorType,
   HistogramSeries,
   createChart,
-  type CandlestickData,
-  type HistogramData,
   type IChartApi,
   type ISeriesApi,
   type Time,
@@ -24,30 +27,45 @@ import { Search } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useEffect, useRef, useState } from 'react';
 import { getDateWindow } from './kline-date-utils';
-import { loadKlineChartData } from './kline-tab-utils';
+import { toCandlestickData, toVolumeData } from './kline-chart-utils';
+import { loadMarketWorkspaceData } from './market-workspace-utils';
 
 interface KlineTabProps {
   className?: string;
 }
 
 type RangeOption = '1M' | '3M' | '6M' | '1Y';
+type IntervalOption = '1d' | '1w' | '1M' | '1m' | '5m' | '15m' | '30m' | '60m';
 
-const RANGE_OPTIONS: RangeOption[] = ['1M', '3M', '6M', '1Y'];
-
-function formatPrice(value?: number | null) {
-  if (value === null || value === undefined || Number.isNaN(value)) {
-    return '--';
-  }
-
-  return value.toFixed(2);
+interface PanelState<T> {
+  items: T[];
+  error: string | null;
 }
 
-function formatNumber(value?: number | null) {
-  if (value === null || value === undefined || Number.isNaN(value)) {
+const RANGE_OPTIONS: Array<{ label: string; value: RangeOption }> = [
+  { label: '近1月', value: '1M' },
+  { label: '近3月', value: '3M' },
+  { label: '近6月', value: '6M' },
+  { label: '近1年', value: '1Y' },
+];
+
+const INTERVAL_OPTIONS: Array<{ label: string; value: IntervalOption }> = [
+  { label: '1日', value: '1d' },
+  { label: '1周', value: '1w' },
+  { label: '1月', value: '1M' },
+  { label: '1分', value: '1m' },
+  { label: '5分', value: '5m' },
+  { label: '15分', value: '15m' },
+  { label: '30分', value: '30m' },
+  { label: '60分', value: '60m' },
+];
+
+function formatDateTime(value?: string | null) {
+  if (!value) {
     return '--';
   }
 
-  return value.toLocaleString();
+  return value.replace('T', ' ');
 }
 
 function SearchResults({
@@ -81,19 +99,77 @@ function SearchResults({
   );
 }
 
+function PanelMessage({
+  message,
+  tone = 'muted',
+}: {
+  message: string;
+  tone?: 'muted' | 'error';
+}) {
+  return (
+    <div
+      className={cn(
+        'rounded-md border px-3 py-2 text-sm',
+        tone === 'error'
+          ? 'border-red-500/40 text-red-400'
+          : 'border-dashed text-muted-foreground',
+      )}
+    >
+      {message}
+    </div>
+  );
+}
+
+function CompanyNewsPanel({ state }: { state: PanelState<CompanyNewsItem> }) {
+  if (state.error) {
+    return <PanelMessage message={state.error} tone="error" />;
+  }
+
+  if (state.items.length === 0) {
+    return <PanelMessage message="暂无公司新闻数据。" />;
+  }
+
+  return (
+    <div className="space-y-3">
+      {state.items.map((item) => (
+        <a
+          key={`${item.url}-${item.date}`}
+          href={item.url}
+          target="_blank"
+          rel="noreferrer"
+          className="block rounded-md border px-3 py-3 text-sm transition-colors hover:bg-accent/50"
+        >
+          <div className="font-medium leading-6">{item.title}</div>
+          <div className="mt-2 flex flex-wrap gap-2 text-xs text-muted-foreground">
+            <span>{item.source}</span>
+            <span>{item.author || '未知作者'}</span>
+            <span>{formatDateTime(item.date)}</span>
+            {item.sentiment && <span>情绪：{item.sentiment}</span>}
+          </div>
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export function KlineTab({ className }: KlineTabProps) {
   const { resolvedTheme } = useTheme();
   const { selectedMarketSymbol, setSelectedMarketSymbol } = useLayoutContext();
   const [query, setQuery] = useState('');
   const [searchResults, setSearchResults] = useState<MarketSearchItem[]>([]);
+  const [selectedMarketInfo, setSelectedMarketInfo] = useState<MarketSearchItem | null>(null);
   const [candles, setCandles] = useState<KlineCandle[]>([]);
-  const [quote, setQuote] = useState<RealtimeQuoteItem | null>(null);
   const [activeRange, setActiveRange] = useState<RangeOption>('6M');
+  const [activeInterval, setActiveInterval] = useState<IntervalOption>('1d');
   const [isSearchLoading, setIsSearchLoading] = useState(false);
-  const [isChartLoading, setIsChartLoading] = useState(false);
+  const [isWorkspaceLoading, setIsWorkspaceLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [displayedRangeLabel, setDisplayedRangeLabel] = useState<string | null>(null);
-  const [klineSource, setKlineSource] = useState<string | null>(null);
+  const [marketSource, setMarketSource] = useState<string | null>(null);
+  const [companyNews, setCompanyNews] = useState<PanelState<CompanyNewsItem>>({
+    items: [],
+    error: null,
+  });
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const candleSeriesRef = useRef<ISeriesApi<'Candlestick', Time> | null>(null);
@@ -111,7 +187,7 @@ export function KlineTab({ className }: KlineTabProps) {
     const timeoutId = window.setTimeout(async () => {
       try {
         setIsSearchLoading(true);
-        const response = await api.searchStocks(trimmedQuery);
+        const response = await marketDataApi.searchStocks(trimmedQuery);
         if (!isCancelled) {
           setSearchResults(response.items.slice(0, 8));
         }
@@ -161,6 +237,8 @@ export function KlineTab({ className }: KlineTabProps) {
       },
       timeScale: {
         borderVisible: false,
+        timeVisible: true,
+        secondsVisible: false,
       },
       crosshair: {
         vertLine: {
@@ -217,39 +295,30 @@ export function KlineTab({ className }: KlineTabProps) {
   useEffect(() => {
     if (!selectedMarketSymbol) {
       setCandles([]);
-      setQuote(null);
       setError(null);
       setDisplayedRangeLabel(null);
-      setKlineSource(null);
+      setMarketSource(null);
+      setCompanyNews({ items: [], error: null });
       return;
     }
+
+    setQuery(selectedMarketSymbol);
 
     let isCancelled = false;
     const { startDate, endDate } = getDateWindow(activeRange);
 
-    const loadMarketData = async () => {
+    const loadWorkspace = async () => {
       try {
-        setIsChartLoading(true);
+        setIsWorkspaceLoading(true);
         setError(null);
-        setQuote(null);
-        setKlineSource(null);
 
-        const result = await loadKlineChartData({
+        const result = await loadMarketWorkspaceData({
           symbol: selectedMarketSymbol,
           startDate,
           endDate,
-          getKline: api.getKline,
-          getRealtimeQuotes: api.getRealtimeQuotes,
-          onQuote: (nextQuote) => {
-            if (!isCancelled) {
-              setQuote(nextQuote);
-            }
-          },
-          onQuoteError: (quoteError) => {
-            if (!isCancelled) {
-              console.error('Failed to load realtime quote:', quoteError);
-            }
-          },
+          interval: activeInterval,
+          getKline: marketDataApi.getKline,
+          getCompanyNews: marketDataApi.getCompanyNews,
         });
 
         if (isCancelled) {
@@ -258,60 +327,48 @@ export function KlineTab({ className }: KlineTabProps) {
 
         setCandles(result.candles);
         setDisplayedRangeLabel(result.rangeLabel);
-        setKlineSource(result.source);
+        setMarketSource(result.source ?? null);
+        setCompanyNews(result.companyNews);
 
         if (result.candles.length === 0) {
-          setError(`当前没有可用的 K 线数据。请确认股票代码正确，并尽量使用 6 位 A 股代码，例如 300750 或 600519。`);
+          setError('当前暂无可用的 K 线数据。请确认股票代码正确，并重试。');
         }
-      } catch (klineError) {
+      } catch (workspaceError) {
         if (isCancelled) {
           return;
         }
 
         setCandles([]);
-        setQuote(null);
         setDisplayedRangeLabel(null);
-        setKlineSource(null);
+        setMarketSource(null);
+        setCompanyNews({ items: [], error: null });
         setError(
-          klineError instanceof Error
-            ? klineError.message
-            : `加载 ${selectedMarketSymbol} 的 K 线数据失败。`,
+          workspaceError instanceof Error
+            ? workspaceError.message
+            : `加载 ${selectedMarketSymbol} 的市场数据失败。`,
         );
-        console.error('Failed to load K-line data:', klineError);
+        console.error('Failed to load market workspace:', workspaceError);
       } finally {
         if (!isCancelled) {
-          setIsChartLoading(false);
+          setIsWorkspaceLoading(false);
         }
       }
     };
 
-    void loadMarketData();
+    void loadWorkspace();
 
     return () => {
       isCancelled = true;
     };
-  }, [activeRange, selectedMarketSymbol]);
+  }, [activeInterval, activeRange, selectedMarketSymbol]);
 
   useEffect(() => {
     if (!candleSeriesRef.current || !volumeSeriesRef.current) {
       return;
     }
 
-    const candleData: CandlestickData<Time>[] = candles.map((candle) => ({
-      time: candle.time.slice(0, 10),
-      open: candle.open,
-      high: candle.high,
-      low: candle.low,
-      close: candle.close,
-    }));
-    const volumeData: HistogramData<Time>[] = candles.map((candle) => ({
-      time: candle.time.slice(0, 10),
-      value: candle.volume,
-      color: candle.close >= candle.open ? '#22c55e66' : '#ef444466',
-    }));
-
-    candleSeriesRef.current.setData(candleData);
-    volumeSeriesRef.current.setData(volumeData);
+    candleSeriesRef.current.setData(toCandlestickData(candles));
+    volumeSeriesRef.current.setData(toVolumeData(candles));
     chartRef.current?.timeScale().fitContent();
   }, [candles]);
 
@@ -321,26 +378,21 @@ export function KlineTab({ className }: KlineTabProps) {
       return;
     }
 
+    setSelectedMarketInfo(null);
     setSelectedMarketSymbol(trimmedQuery.toUpperCase());
     setSearchResults([]);
   };
 
   const handleSearchSelection = (item: MarketSearchItem) => {
     setQuery(item.symbol);
+    setSelectedMarketInfo(item);
     setSelectedMarketSymbol(item.symbol.toUpperCase());
     setSearchResults([]);
   };
 
-  const quoteChange =
-    quote?.price !== null &&
-    quote?.price !== undefined &&
-    quote?.previous_close !== null &&
-    quote?.previous_close !== undefined
-      ? quote.price - quote.previous_close
-      : null;
-  const quoteChangePercent =
-    quoteChange !== null && quote?.previous_close
-      ? (quoteChange / quote.previous_close) * 100
+  const activeMarketInfo =
+    selectedMarketInfo?.symbol.toUpperCase() === selectedMarketSymbol?.toUpperCase()
+      ? selectedMarketInfo
       : null;
 
   return (
@@ -349,7 +401,7 @@ export function KlineTab({ className }: KlineTabProps) {
         <div className="relative flex-1">
           <Input
             value={query}
-            placeholder="搜索股票代码，或直接输入代码"
+            placeholder="搜索股票代码，或直接输入 A 股代码"
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
@@ -359,27 +411,22 @@ export function KlineTab({ className }: KlineTabProps) {
           />
           <SearchResults items={searchResults} onSelect={handleSearchSelection} />
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          className="gap-2"
-          onClick={handleSymbolSubmit}
-        >
+        <Button type="button" variant="outline" className="gap-2" onClick={handleSymbolSubmit}>
           <Search className="h-4 w-4" />
           加载
         </Button>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {RANGE_OPTIONS.map((range) => (
           <Button
-            key={range}
+            key={range.value}
             type="button"
-            variant={range === activeRange ? 'default' : 'outline'}
+            variant={range.value === activeRange ? 'default' : 'outline'}
             size="sm"
-            onClick={() => setActiveRange(range)}
+            onClick={() => setActiveRange(range.value)}
           >
-            {range}
+            {range.label}
           </Button>
         ))}
         {isSearchLoading && (
@@ -387,31 +434,51 @@ export function KlineTab({ className }: KlineTabProps) {
         )}
       </div>
 
+      <div className="flex flex-wrap items-center gap-2">
+        {INTERVAL_OPTIONS.map((interval) => (
+          <Button
+            key={interval.value}
+            type="button"
+            variant={interval.value === activeInterval ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setActiveInterval(interval.value)}
+          >
+            {interval.label}
+          </Button>
+        ))}
+      </div>
+
       {selectedMarketSymbol ? (
         <>
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-            <Card className="min-h-[420px] bg-transparent">
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+            <Card className="min-h-[480px] bg-transparent">
               <CardHeader className="pb-3">
-                <CardTitle className="flex items-center justify-between gap-3">
-                  <div className="flex flex-col">
-                    <span>{selectedMarketSymbol}</span>
+                <CardTitle className="flex items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="text-lg font-semibold">
+                      {activeMarketInfo?.name || 'A 股市场工作台'}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      {selectedMarketSymbol}
+                      {activeMarketInfo?.market ? ` / ${activeMarketInfo.market}` : ''}
+                    </div>
                     {displayedRangeLabel && (
-                      <span className="text-xs font-normal text-muted-foreground">
+                      <div className="text-xs font-normal text-muted-foreground">
                         区间：{displayedRangeLabel}
-                      </span>
+                      </div>
                     )}
-                    {klineSource && (
-                      <span className="text-xs font-normal text-muted-foreground">
-                        来源：{klineSource}
-                      </span>
+                    {marketSource && (
+                      <div className="text-xs font-normal text-muted-foreground">
+                        K 线数据源：{marketSource}
+                      </div>
                     )}
                   </div>
-                  {isChartLoading && (
-                    <span className="text-xs font-normal text-muted-foreground">刷新中...</span>
+                  {isWorkspaceLoading && (
+                    <span className="text-xs font-normal text-muted-foreground">加载中...</span>
                   )}
                 </CardTitle>
               </CardHeader>
-              <CardContent className="h-[360px]">
+              <CardContent className="h-[400px]">
                 <div ref={chartContainerRef} className="h-full w-full" />
               </CardContent>
             </Card>
@@ -419,61 +486,10 @@ export function KlineTab({ className }: KlineTabProps) {
             <div className="grid gap-4">
               <Card className="bg-transparent">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base">实时快照</CardTitle>
+                  <CardTitle className="text-base">公司新闻</CardTitle>
                 </CardHeader>
-                <CardContent className="grid grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <div className="text-xs text-muted-foreground">最新价</div>
-                    <div className="text-lg font-semibold">{formatPrice(quote?.price)}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">涨跌</div>
-                    <div
-                      className={cn(
-                        'text-lg font-semibold',
-                        quoteChange !== null && quoteChange >= 0 ? 'text-green-500' : 'text-red-500',
-                      )}
-                    >
-                      {quoteChange === null
-                        ? '--'
-                        : `${quoteChange >= 0 ? '+' : ''}${quoteChange.toFixed(2)}`}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {quoteChangePercent === null
-                        ? '--'
-                        : `${quoteChangePercent >= 0 ? '+' : ''}${quoteChangePercent.toFixed(2)}%`}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">开盘</div>
-                    <div>{formatPrice(quote?.open)}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">昨收</div>
-                    <div>{formatPrice(quote?.previous_close)}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">最高</div>
-                    <div>{formatPrice(quote?.high)}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs text-muted-foreground">最低</div>
-                    <div>{formatPrice(quote?.low)}</div>
-                  </div>
-                  <div className="col-span-2">
-                    <div className="text-xs text-muted-foreground">成交量</div>
-                    <div>{formatNumber(quote?.volume)}</div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-transparent">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base">联动说明</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm text-muted-foreground">
-                  <p>当前股票代码会与输出面板保持联动。</p>
-                  <p>点击执行结果中的股票代码，会自动切换到这里查看对应 K 线。</p>
+                <CardContent className="max-h-[360px] overflow-y-auto pt-0 pr-1">
+                  <CompanyNewsPanel state={companyNews} />
                 </CardContent>
               </Card>
             </div>
@@ -487,8 +503,8 @@ export function KlineTab({ className }: KlineTabProps) {
         </>
       ) : (
         <Card className="bg-transparent">
-          <CardContent className="flex min-h-[240px] items-center justify-center text-sm text-muted-foreground">
-            搜索股票代码，或点击输出面板中的任意 ticker，在这里查看对应的 K 线图。
+          <CardContent className="flex min-h-[260px] items-center justify-center text-sm text-muted-foreground">
+            搜索 A 股代码，或点击输出面板中的任意股票代码，在这里查看对应的 K 线和公司新闻。
           </CardContent>
         </Card>
       )}

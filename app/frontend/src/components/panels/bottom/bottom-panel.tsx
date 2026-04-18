@@ -41,10 +41,7 @@ export function BottomPanel({
   return (
     <div
       ref={elementRef}
-      className={cn(
-        'bg-panel relative flex flex-col border-t',
-        isDragging ? 'select-none' : '',
-      )}
+      className={cn('bg-panel relative flex flex-col border-t', isDragging ? 'select-none' : '')}
       style={{
         height: `${height}px`,
       }}
@@ -72,7 +69,7 @@ export function BottomPanel({
                 className="flex items-center gap-2 px-3 py-1.5 text-sm text-muted-foreground data-[state=active]:active-item"
               >
                 <CandlestickChart size={14} />
-                K 线
+                市场
               </TabsTrigger>
             </TabsList>
 
