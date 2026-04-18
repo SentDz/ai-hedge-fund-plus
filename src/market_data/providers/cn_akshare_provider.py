@@ -52,32 +52,33 @@ class CNAkshareProvider(BaseMarketDataProvider):
             return pd.DataFrame()
 
         column_map = {
-            "日期": "time",
-            "时间": "time",
+            "\u65e5\u671f": "time",
+            "\u65f6\u95f4": "time",
             "date": "time",
             "Date": "time",
             "time": "time",
             "鏃ユ湡": "time",
-            "开盘": "open",
+            "鏃堕棿": "time",
+            "\u5f00\u76d8": "open",
             "open": "open",
             "Open": "open",
             "寮€鐩?:": "open",
             "寮€鐩?": "open",
-            "收盘": "close",
+            "\u6536\u76d8": "close",
             "close": "close",
             "Close": "close",
             "鏀剁洏": "close",
-            "最高": "high",
+            "\u6700\u9ad8": "high",
             "high": "high",
             "High": "high",
             "鏈€楂?:": "high",
             "鏈€楂?": "high",
-            "最低": "low",
+            "\u6700\u4f4e": "low",
             "low": "low",
             "Low": "low",
             "鏈€浣?:": "low",
             "鏈€浣?": "low",
-            "成交量": "volume",
+            "\u6210\u4ea4\u91cf": "volume",
             "volume": "volume",
             "Volume": "volume",
             "鎴愪氦閲?:": "volume",
@@ -90,6 +91,7 @@ class CNAkshareProvider(BaseMarketDataProvider):
             raise ValueError(f"AkShare price dataframe missing columns: {missing_columns}")
 
         frame = frame[required_columns]
+        frame["time"] = pd.to_datetime(frame["time"], errors="coerce")
         for column in ("open", "close", "high", "low", "volume"):
             frame[column] = pd.to_numeric(frame[column], errors="coerce")
         frame = frame.dropna(subset=required_columns).sort_values("time").reset_index(drop=True)
@@ -114,7 +116,7 @@ class CNAkshareProvider(BaseMarketDataProvider):
                 adjust=_normalize_adjust(adjust),
             )
             frame = self._normalize_frame(dataframe)
-            frame["time"] = pd.to_datetime(frame["time"], errors="coerce").dt.strftime("%Y-%m-%d")
+            frame["time"] = frame["time"].dt.strftime("%Y-%m-%d")
         elif interval in MINUTE_INTERVAL_MAP:
             dataframe = ak.stock_zh_a_hist_min_em(
                 symbol=normalized_symbol,
@@ -124,7 +126,7 @@ class CNAkshareProvider(BaseMarketDataProvider):
                 adjust=_normalize_adjust(adjust),
             )
             frame = self._normalize_frame(dataframe)
-            frame["time"] = pd.to_datetime(frame["time"], errors="coerce").dt.strftime("%Y-%m-%d %H:%M:%S")
+            frame["time"] = frame["time"].dt.strftime("%Y-%m-%d %H:%M:%S")
         else:
             raise ValueError(f"Unsupported interval for provider: {interval}")
 
@@ -148,8 +150,8 @@ class CNAkshareProvider(BaseMarketDataProvider):
         if dataframe is None or dataframe.empty:
             return []
 
-        code_column = "代码" if "代码" in dataframe.columns else ("浠ｇ爜" if "浠ｇ爜" in dataframe.columns else "symbol")
-        name_column = "名称" if "名称" in dataframe.columns else ("鍚嶇О" if "鍚嶇О" in dataframe.columns else "name")
+        code_column = "浠ｇ爜" if "浠ｇ爜" in dataframe.columns else "symbol"
+        name_column = "鍚嶇О" if "鍚嶇О" in dataframe.columns else "name"
         if code_column not in dataframe.columns or name_column not in dataframe.columns:
             return []
 
@@ -180,13 +182,13 @@ class CNAkshareProvider(BaseMarketDataProvider):
         if dataframe is None or dataframe.empty:
             return {}
 
-        code_column = "代码" if "代码" in dataframe.columns else ("浠ｇ爜" if "浠ｇ爜" in dataframe.columns else "symbol")
-        price_column = "最新价" if "最新价" in dataframe.columns else ("鏈€鏂颁环" if "鏈€鏂颁环" in dataframe.columns else "price")
-        open_column = "今开" if "今开" in dataframe.columns else ("浠婂紑" if "浠婂紑" in dataframe.columns else "open")
-        high_column = "最高" if "最高" in dataframe.columns else ("鏈€楂?" if "鏈€楂?" in dataframe.columns else "high")
-        low_column = "最低" if "最低" in dataframe.columns else ("鏈€浣?" if "鏈€浣?" in dataframe.columns else "low")
-        prev_close_column = "昨收" if "昨收" in dataframe.columns else ("鏄ㄦ敹" if "鏄ㄦ敹" in dataframe.columns else "previous_close")
-        volume_column = "成交量" if "成交量" in dataframe.columns else ("鎴愪氦閲?" if "鎴愪氦閲?" in dataframe.columns else "volume")
+        code_column = "浠ｇ爜" if "浠ｇ爜" in dataframe.columns else "symbol"
+        price_column = "鏈€鏂颁环" if "鏈€鏂颁环" in dataframe.columns else "price"
+        open_column = "浠婂紑" if "浠婂紑" in dataframe.columns else "open"
+        high_column = "鏈€楂?" if "鏈€楂?" in dataframe.columns else "high"
+        low_column = "鏈€浣?" if "鏈€浣?" in dataframe.columns else "low"
+        prev_close_column = "鏄ㄦ敹" if "鏄ㄦ敹" in dataframe.columns else "previous_close"
+        volume_column = "鎴愪氦閲?" if "鎴愪氦閲?" in dataframe.columns else "volume"
 
         if code_column not in dataframe.columns:
             return {}
