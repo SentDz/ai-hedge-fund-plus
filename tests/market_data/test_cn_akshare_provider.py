@@ -143,6 +143,89 @@ def test_akshare_provider_rejects_unknown_interval():
         CNAkshareProvider().get_prices("600519.SH", "2024-01-01", "2024-01-31", interval="2h")
 
 
+def test_akshare_search_securities_with_expected_chinese_columns(monkeypatch):
+    monkeypatch.setattr(
+        "src.market_data.providers.cn_akshare_provider.ak.stock_zh_a_spot_em",
+        lambda: pd.DataFrame(
+            [
+                {"浠ｇ爜": "600519", "鍚嶇О": "璐靛窞鑼呭彴"},
+                {"浠ｇ爜": "000001", "鍚嶇О": "骞冲畨閾惰"},
+            ]
+        ),
+    )
+
+    results = CNAkshareProvider().search_securities("6005")
+
+    assert len(results) == 1
+    assert results[0]["symbol"] == "600519.SH"
+    assert results[0]["name"] == "璐靛窞鑼呭彴"
+    assert results[0]["market"] == "SH"
+
+
+def test_akshare_realtime_quotes_with_expected_chinese_columns(monkeypatch):
+    monkeypatch.setattr(
+        "src.market_data.providers.cn_akshare_provider.ak.stock_zh_a_spot_em",
+        lambda: pd.DataFrame(
+            [
+                {
+                    "浠ｇ爜": "600519",
+                    "鏈€鏂颁环": 100.5,
+                    "浠婂紑": 99.0,
+                    "鏈€楂?": 101.0,
+                    "鏈€浣?": 98.5,
+                    "鏄ㄦ敹": 98.0,
+                    "鎴愪氦閲?": 123456.0,
+                }
+            ]
+        ),
+    )
+
+    quotes = CNAkshareProvider().get_realtime_quotes(["600519.SH"])
+
+    assert "600519.SH" in quotes
+    assert quotes["600519.SH"]["price"] == 100.5
+    assert quotes["600519.SH"]["open"] == 99.0
+    assert quotes["600519.SH"]["high"] == 101.0
+    assert quotes["600519.SH"]["low"] == 98.5
+    assert quotes["600519.SH"]["previous_close"] == 98.0
+    assert quotes["600519.SH"]["volume"] == 123456.0
+
+
+@pytest.mark.parametrize(
+    ("interval", "expected_period"),
+    [("1m", "1"), ("15m", "15"), ("30m", "30"), ("60m", "60")],
+)
+def test_akshare_minute_interval_mappings(monkeypatch, interval, expected_period):
+    captured = {}
+
+    def _stub_hist_min(**kwargs):
+        captured.update(kwargs)
+        return pd.DataFrame(
+            [
+                {
+                    "\u65f6\u95f4": "2024-01-03 09:35:00",
+                    "\u5f00\u76d8": 10,
+                    "\u6536\u76d8": 11,
+                    "\u6700\u9ad8": 12,
+                    "\u6700\u4f4e": 9,
+                    "\u6210\u4ea4\u91cf": 100,
+                }
+            ]
+        )
+
+    monkeypatch.setattr("src.market_data.providers.cn_akshare_provider.ak.stock_zh_a_hist_min_em", _stub_hist_min)
+
+    CNAkshareProvider().get_prices(
+        "600519.SH",
+        "2024-01-03",
+        "2024-01-03",
+        interval=interval,
+        adjust=None,
+    )
+
+    assert captured["period"] == expected_period
+
+
 @pytest.mark.parametrize("interval", ["1d", "5m"])
 def test_akshare_filters_invalid_timestamps_before_price_model(monkeypatch, interval):
     if interval == "1d":
