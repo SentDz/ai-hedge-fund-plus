@@ -1,0 +1,46 @@
+INFO:     Will watch for changes in these directories: ['C:\\Users\\YMM\\ai-hedge-fund-plus']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [21336] using WatchFiles
+INFO:     Started server process [7660]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'tests\test_llm_utils.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [7660]
+INFO:     Started server process [15108]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'tests\test_llm_utils.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [15108]
+WARNING:  WatchFiles detected changes in 'src\utils\llm.py', 'tests\test_llm_utils.py'. Reloading...
+INFO:     Started server process [20872]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [20872]
+INFO:     Started server process [5612]
+INFO:     Waiting for application startup.
+INFO:app.backend.main:Checking Ollama availability...
+INFO:httpx:HTTP Request: GET http://127.0.0.1:11434/api/tags "HTTP/1.1 502 Bad Gateway"
+INFO:app.backend.main:\u2139 Ollama is not installed. Install it to use local models.
+INFO:app.backend.main:\u2139 Visit https://ollama.com to download and install Ollama
+INFO:     Application startup complete.

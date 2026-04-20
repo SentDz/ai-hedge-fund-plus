@@ -9,11 +9,15 @@ import { cn } from '@/lib/utils';
 import {
   getActionColor,
   getActionLabel,
+  getAnalystSignals,
+  getDecisionEntries,
+  getDecisionTickers,
   getDisplayName,
   getSignalColor,
   getSignalLabel,
   getStatusIcon,
   getStatusLabel,
+  getTickerDecision,
   localizeRuntimeMessage,
 } from './output-tab-utils';
 import { ReasoningContent } from './reasoning-content';
@@ -70,7 +74,9 @@ function ProgressSection({ sortedAgents }: { sortedAgents: [string, any][] }) {
 }
 
 function SummarySection({ outputData }: { outputData: any }) {
-  if (!outputData) return null;
+  const decisions = getDecisionEntries(outputData);
+
+  if (decisions.length === 0) return null;
 
   return (
     <Card className="mb-4 bg-transparent">
@@ -88,7 +94,7 @@ function SummarySection({ outputData }: { outputData: any }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {Object.entries(outputData.decisions).map(([ticker, decision]: [string, any]) => (
+            {decisions.map(([ticker, decision]) => (
               <TableRow key={ticker}>
                 <TableCell className="font-medium">
                   <TickerButton ticker={ticker} />
@@ -113,7 +119,8 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
   const { setSelectedMarketSymbol } = useLayoutContext();
   const [selectedTicker, setSelectedTicker] = useState<string>('');
 
-  const tickers = outputData?.decisions ? Object.keys(outputData.decisions) : [];
+  const tickers = getDecisionTickers(outputData);
+  const analystSignals = getAnalystSignals(outputData);
 
   useEffect(() => {
     if (tickers.length > 0 && !selectedTicker) {
@@ -150,7 +157,11 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
           </TabsList>
 
           {tickers.map((ticker) => {
-            const decision = outputData.decisions![ticker];
+            const decision = getTickerDecision(outputData, ticker);
+
+            if (!decision) {
+              return null;
+            }
 
             return (
               <TabsContent key={ticker} value={ticker} className="space-y-4">
@@ -164,7 +175,7 @@ function AnalysisResultsSection({ outputData }: { outputData: any }) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {Object.entries(outputData.analyst_signals || {})
+                    {Object.entries(analystSignals)
                       .filter(([agent, signals]: [string, any]) => (
                         ticker in signals && !agent.includes('risk_management')
                       ))

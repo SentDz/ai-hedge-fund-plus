@@ -1,11 +1,21 @@
 """Helper functions for LLM"""
 
 import json
+from typing import Any, get_args, get_origin
+
+from langchain_core.messages import SystemMessage
+from langchain_core.prompt_values import ChatPromptValue
 from pydantic import BaseModel
 from app.backend.services.custom_model_service import CustomModelService
 from src.llm.models import get_model, get_model_info, get_openai_compatible_model
 from src.utils.progress import progress
 from src.graph.state import AgentState
+
+
+SIMPLIFIED_CHINESE_REASONING_INSTRUCTION = (
+    "Return every reasoning field entirely in Simplified Chinese (简体中文). "
+    "Keep JSON keys and enum values unchanged."
+)
 
 
 def build_pydantic_from_response(
@@ -50,6 +60,8 @@ def call_llm(
         An instance of the specified Pydantic model
     """
     
+    prompt = enforce_simplified_chinese_reasoning(prompt, pydantic_model)
+
     # Extract model configuration if state is provided and agent_name is available
     selection = None
     if state and agent_name:
@@ -137,7 +149,9 @@ def create_default_response(model_class: type[BaseModel]) -> BaseModel:
     """Creates a safe default response based on the model's fields."""
     default_values = {}
     for field_name, field in model_class.model_fields.items():
-        if field.annotation == str:
+        if field.annotation == str and field_name == "reasoning":
+            default_values[field_name] = "默认分析：模型调用失败，已返回默认结果"
+        elif field.annotation == str:
             default_values[field_name] = "Error in analysis, using default"
         elif field.annotation == float:
             default_values[field_name] = 0.0
@@ -153,6 +167,85 @@ def create_default_response(model_class: type[BaseModel]) -> BaseModel:
                 default_values[field_name] = None
 
     return model_class(**default_values)
+
+
+def enforce_simplified_chinese_reasoning(prompt: Any, pydantic_model: type[BaseModel]) -> Any:
+    """Adds a shared reasoning-language instruction for outputs that contain reasoning fields."""
+    if not model_requires_reasoning_field(pydantic_model):
+        return prompt
+
+    if prompt_mentions_simplified_chinese(prompt):
+        return prompt
+
+    if isinstance(prompt, str):
+        return f"{prompt}\n\nAdditional requirement: {SIMPLIFIED_CHINESE_REASONING_INSTRUCTION}"
+
+    if hasattr(prompt, "to_messages"):
+        return ChatPromptValue(
+            messages=[
+                SystemMessage(content=SIMPLIFIED_CHINESE_REASONING_INSTRUCTION),
+                *prompt.to_messages(),
+            ]
+        )
+
+    if isinstance(prompt, list):
+        return [SystemMessage(content=SIMPLIFIED_CHINESE_REASONING_INSTRUCTION), *prompt]
+
+    return prompt
+
+
+def prompt_mentions_simplified_chinese(prompt: Any) -> bool:
+    """Returns True when the prompt already includes a Simplified Chinese requirement."""
+    if isinstance(prompt, str):
+        return "简体中文" in prompt
+
+    if hasattr(prompt, "to_messages"):
+        return any("简体中文" in stringify_prompt_content(message.content) for message in prompt.to_messages())
+
+    if isinstance(prompt, list):
+        return any("简体中文" in stringify_prompt_content(getattr(message, "content", message)) for message in prompt)
+
+    return False
+
+
+def stringify_prompt_content(content: Any) -> str:
+    """Converts LangChain message content into searchable text."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, dict):
+                text = item.get("text")
+                if text:
+                    parts.append(str(text))
+            else:
+                parts.append(str(item))
+        return "\n".join(parts)
+    return str(content)
+
+
+def model_requires_reasoning_field(model_class: type[BaseModel]) -> bool:
+    """Detects whether a Pydantic model contains a reasoning field directly or in nested models."""
+    return annotation_contains_reasoning(model_class, seen=set())
+
+
+def annotation_contains_reasoning(annotation: Any, seen: set[Any]) -> bool:
+    """Recursively inspects typing annotations for nested reasoning fields."""
+    if annotation in seen:
+        return False
+    seen.add(annotation)
+
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        if "reasoning" in annotation.model_fields:
+            return True
+        return any(annotation_contains_reasoning(field.annotation, seen) for field in annotation.model_fields.values())
+
+    origin = get_origin(annotation)
+    if origin is None:
+        return False
+
+    return any(annotation_contains_reasoning(arg, seen) for arg in get_args(annotation))
 
 
 def extract_json_from_response(content: str) -> dict | None:

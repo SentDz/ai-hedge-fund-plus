@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   getActionLabel,
+  getAnalystSignals,
+  getDecisionEntries,
+  getDecisionTickers,
   getDisplayName,
   getSignalLabel,
   getStatusLabel,
+  getTickerDecision,
   localizeReasoningText,
   localizeRuntimeMessage,
 } from './output-tab-utils';
@@ -57,5 +61,16 @@ describe('output-tab-utils localization', () => {
     );
     expect(localizeReasoningText('No valid trade available')).toBe('当前没有有效的交易机会');
     expect(localizeReasoningText('Default decision: hold')).toBe('默认决策：持有');
+  });
+  it('gracefully handles missing or invalid output payloads', () => {
+    const invalidOutput = {
+      decisions: null,
+      analyst_signals: null,
+    };
+
+    expect(getDecisionEntries(invalidOutput)).toEqual([]);
+    expect(getDecisionTickers(invalidOutput)).toEqual([]);
+    expect(getTickerDecision(invalidOutput, 'AAPL')).toBeNull();
+    expect(getAnalystSignals(invalidOutput)).toEqual({});
   });
 });

@@ -159,6 +159,31 @@ export function isJsonString(str: string): boolean {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, any> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function getDecisionEntries(outputData: any): [string, any][] {
+  return isRecord(outputData?.decisions) ? Object.entries(outputData.decisions) : [];
+}
+
+export function getDecisionTickers(outputData: any): string[] {
+  return getDecisionEntries(outputData).map(([ticker]) => ticker);
+}
+
+export function getTickerDecision(outputData: any, ticker: string): Record<string, any> | null {
+  if (!isRecord(outputData?.decisions)) {
+    return null;
+  }
+
+  const decision = outputData.decisions[ticker];
+  return isRecord(decision) ? decision : null;
+}
+
+export function getAnalystSignals(outputData: any): Record<string, any> {
+  return isRecord(outputData?.analyst_signals) ? outputData.analyst_signals : {};
+}
+
 export function getDisplayName(agentName: string): string {
   const name = extractBaseAgentKey(agentName.replace('_agent', ''));
   const englishName = name.replace(/_/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());

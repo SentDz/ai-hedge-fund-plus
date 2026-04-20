@@ -126,10 +126,17 @@ async def run(request_data: HedgeFundRequest, request: Request, db: Session = De
                     yield ErrorEvent(message="Failed to generate hedge fund decisions").to_sse()
                     return
 
+                decisions = parse_hedge_fund_response(result.get("messages", [])[-1].content)
+                if not isinstance(decisions, dict):
+                    yield ErrorEvent(
+                        message="Model returned an invalid decision payload; expected a JSON object."
+                    ).to_sse()
+                    return
+
                 # Send the final result
                 final_data = CompleteEvent(
                     data={
-                        "decisions": parse_hedge_fund_response(result.get("messages", [])[-1].content),
+                        "decisions": decisions,
                         "analyst_signals": result.get("data", {}).get("analyst_signals", {}),
                         "current_prices": result.get("data", {}).get("current_prices", {}),
                     }

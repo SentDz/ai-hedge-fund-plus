@@ -47,6 +47,7 @@ def create_graph(graph_nodes: list, graph_edges: list) -> StateGraph:
     
     # Track which nodes are portfolio managers for special handling
     portfolio_manager_nodes = set()
+    runnable_agent_ids = set()
     
     # Add agent nodes
     for unique_agent_id in agent_ids:
@@ -64,12 +65,14 @@ def create_graph(graph_nodes: list, graph_edges: list) -> StateGraph:
         node_name, node_func = analyst_nodes[base_agent_key]
         agent_function = create_agent_function(node_func, unique_agent_id)
         graph.add_node(unique_agent_id, agent_function)
+        runnable_agent_ids.add(unique_agent_id)
     
     # Add portfolio manager nodes and their corresponding risk managers
     risk_manager_nodes = {}  # Map portfolio manager ID to risk manager ID
     for portfolio_manager_id in portfolio_manager_nodes:
         portfolio_manager_function = create_agent_function(portfolio_management_agent, portfolio_manager_id)
         graph.add_node(portfolio_manager_id, portfolio_manager_function)
+        runnable_agent_ids.add(portfolio_manager_id)
         
         # Create unique risk manager for this portfolio manager
         suffix = portfolio_manager_id.split('_')[-1]
@@ -86,8 +89,11 @@ def create_graph(graph_nodes: list, graph_edges: list) -> StateGraph:
     direct_to_portfolio_managers = {}  # Map analyst ID to portfolio manager ID for direct connections
     
     for edge in graph_edges:
+        if edge.source == edge.target:
+            continue
+
         # Only consider edges between agent nodes (not from stock tickers)
-        if edge.source in agent_ids_set and edge.target in agent_ids_set:
+        if edge.source in runnable_agent_ids and edge.target in runnable_agent_ids:
             source_base_key = extract_base_agent_key(edge.source)
             target_base_key = extract_base_agent_key(edge.target)
             
